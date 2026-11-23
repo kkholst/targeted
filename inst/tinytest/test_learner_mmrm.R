@@ -1,5 +1,7 @@
 library("tinytest")
-library("mmrm")
+if (!requireNamespace("mmrm", quietly = TRUE)) {
+  exit_file("mmrm not available")
+}
 
 simdata <- function(n = 1e3, ntimes = 3) {
   K <- ntimes+1
@@ -31,7 +33,7 @@ d <- simdata()
 test_mmrm_fit <- function() {
 
   set.seed(1)
-  ref <- mmrm(
+  ref <- mmrm::mmrm(
     formula = y ~ -1 + num + a : num + us(num | id),
     data = d,
     reml = FALSE,
@@ -48,7 +50,6 @@ test_mmrm_fit <- function() {
   ref_pred[is.na(ref_pred)] <- predict(object = ref,
                                        newdata = newdata,
                                        conditional = TRUE)[is.na(ref_pred)]
-  ref_pred <- ref_pred
 
   set.seed(1)
   l <- learner_mmrm(formula = y ~ -1 + num + a : num + us(num | id),
@@ -77,14 +78,74 @@ test_mmrm_fit <- function() {
     check.attributes = FALSE
   )
 
-  ## predictions at time 2
+  ## predictions at time 2 provided to the predict method
+  pred <- predict(object = l, newdata = newdata, time = 2)
+  expect_equal(
+    ref_pred[newdata$num == 2],
+    pred,
+    check.attributes = FALSE
+  )
+
+  ## predictions at time 2 provided to the learner constructor
+  set.seed(1)
+  l2 <- learner_mmrm(formula = y ~ -1 + num + a : num + us(num | id),
+                     control = list(optimizer = "nlminb",
+                                    optimizer_control = list(eval.max = 2000,
+                                                             iter.max = 2000,
+                                                             abs.tol = 1e-13)),
+                     time = 2)
+  ## the learner has to be estimated before predictions can be made
+  expect_error(
+    predict(object = l2, newdata = newdata),
+    pattern = "Provide estimated model object"
+  )
+  l2$estimate(data = d)
+  expect_equal(
+    pred,
+    predict(object = l2, newdata = newdata)
+  )
+
+  ## `time` of the predict method precedes `time` of the constructor
+  expect_equal(
+    predict(object = l, newdata = newdata),
+    predict(object = l2, newdata = newdata, time = 3)
+  )
+
+  ## optional parameter vector is forwarded to the prediction method
+  p0 <- coef(l$fit)
+  expect_equal(
+    predict(object = l, newdata = newdata),
+    predict(object = l, newdata = newdata, p = p0)
+  )
+  expect_false(
+    all(predict(object = l, newdata = newdata) ==
+          predict(object = l, newdata = newdata, p = p0 * 1.1))
+  )
+}
+test_mmrm_fit()
+
+test_mmrm_expectation <- function() {
+  ## the prediction function has to be usable as the `f` argument of
+  ## lava::expectation (used for mmrm imputation models), which requires an
+  ## explicit `p` formal and passes the data as `data` (not `newdata`)
   set.seed(1)
   l <- learner_mmrm(formula = y ~ -1 + num + a : num + us(num | id),
                     control = list(optimizer = "nlminb",
                                    optimizer_control = list(eval.max = 2000,
                                                             iter.max = 2000,
-                                                            abs.tol = 1e-13)),
-                    time = 2)
-  pred <- predict(object = l, newdata = newdata)
+                                                            abs.tol = 1e-13)))
+  l$estimate(data = d)
 
+  f <- stats::predict
+
+  ## `id` is taken from the names of the predictions (one per subject)
+  stop("cannot find predict.learner_mmrm in the following call.")
+  ex <- lava::expectation(f = f, object = l, data = d)
+  expect_true(inherits(ex, "estimate"))
+  expect_equal(
+    as.numeric(coef(ex)),
+    mean(l$predict(newdata = d))
+  )
+  expect_true(all(sqrt(diag(vcov(ex))) > 0))
 }
+test_mmrm_expectation()
