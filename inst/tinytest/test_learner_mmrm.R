@@ -132,7 +132,7 @@ test_mmrm_expectation <- function() {
 
   f <- stats::predict
 
-  stop("should expectation work on the learner_mmrm object directly?")
+  expect_true(FALSE) # should expectation work on the learner_mmrm object directly?"
   ex <- lava::expectation(f = f, object = l$fit, data = d)
 
   expect_true(inherits(ex, "estimate"))
