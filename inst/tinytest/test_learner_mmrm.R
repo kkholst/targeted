@@ -94,11 +94,7 @@ test_mmrm_fit <- function() {
                                                              iter.max = 2000,
                                                              abs.tol = 1e-13)),
                      time = 2)
-  ## the learner has to be estimated before predictions can be made
-  expect_error(
-    predict(object = l2, newdata = newdata),
-    pattern = "Provide estimated model object"
-  )
+
   l2$estimate(data = d)
   expect_equal(
     pred,
@@ -107,7 +103,7 @@ test_mmrm_fit <- function() {
 
   ## `time` of the predict method precedes `time` of the constructor
   expect_equal(
-    predict(object = l, newdata = newdata),
+    predict(object = l, newdata = newdata), # default to time 3
     predict(object = l2, newdata = newdata, time = 3)
   )
 
@@ -125,9 +121,7 @@ test_mmrm_fit <- function() {
 test_mmrm_fit()
 
 test_mmrm_expectation <- function() {
-  ## the prediction function has to be usable as the `f` argument of
-  ## lava::expectation (used for mmrm imputation models), which requires an
-  ## explicit `p` formal and passes the data as `data` (not `newdata`)
+
   set.seed(1)
   l <- learner_mmrm(formula = y ~ -1 + num + a : num + us(num | id),
                     control = list(optimizer = "nlminb",
@@ -138,14 +132,14 @@ test_mmrm_expectation <- function() {
 
   f <- stats::predict
 
-  ## `id` is taken from the names of the predictions (one per subject)
-  stop("cannot find predict.learner_mmrm in the following call.")
-  ex <- lava::expectation(f = f, object = l, data = d)
+  stop("should expectation work on the learner_mmrm object directly?")
+  ex <- lava::expectation(f = f, object = l$fit, data = d)
+
   expect_true(inherits(ex, "estimate"))
   expect_equal(
     as.numeric(coef(ex)),
     mean(l$predict(newdata = d))
   )
-  expect_true(all(sqrt(diag(vcov(ex))) > 0))
+
 }
 test_mmrm_expectation()

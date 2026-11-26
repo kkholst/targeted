@@ -53,18 +53,7 @@ learner_mmrm <- function(formula,
     return(est)
   }
   args$predict <- function(object, newdata = NULL, p = coef(object), ...) {
-    ## `p` must remain an explicit formal and be forwarded explicitly (i.e. not
-    ## be absorbed by the ellipsis): lava::expectation() inspects the formal
-    ## arguments of the prediction function with lava:::checkarg(object, f, "p")
-    ## and evaluates it as f(p = , data = , object = ) to obtain the influence
-    ## function of the imputation parameter. For the same reason `data` is
-    ## accepted as an alias for `newdata`, such that this function can be used
-    ## directly as the `f` argument of lava::expectation (targeted::learner
-    ## always supplies `newdata`). `time` is part of the ellipsis and forwarded
-    ## to lava:::predict.estimate.mmrm
     dots <- list(...)
-    if (is.null(newdata)) newdata <- dots$data
-    dots$data <- NULL
     args <- c(list(object, newdata = newdata, p = p), dots)
     do.call(stats::predict, args)
   }
