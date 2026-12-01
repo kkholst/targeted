@@ -281,7 +281,6 @@ moi_missing <- function(data,
 ## attr(., "ic.theta") equals E[S nabla U(theta)] %*% epsilon with
 ## S = {A = a, Delta = 0}, so dividing by g(a) gives term 3.
 ##
-## `imputation` is the context returned by .moi_imputation_context().
 ## Returns a list with `per_level` (lava::estimate with the two per-arm
 ## potential outcomes and their influence functions), `levels`,
 ## `imputation.model`, and `intermediate` (the uncorrected cate() per-arm
