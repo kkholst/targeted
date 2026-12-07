@@ -343,7 +343,7 @@ riskreg(y~a, nuisance=~x+z, data=d2, type="rd")
 ```
 
                 Estimate Std.Err   2.5% 97.5% P-value
-    (Intercept)   0.9913 0.02035 0.9514 1.031       0
+    (Intercept)   0.9886 0.02057 0.9483 1.029       0
 
 ### Influence-function
 
