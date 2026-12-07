@@ -129,12 +129,7 @@ test_mmrm_expectation <- function() {
                                                             abs.tol = 1e-13)))
   l$estimate(data = d)
 
-  ## `l$fit` (not the learner `l`) is the influence function carrier required
-  ## by lava::expectation: lava:::checkarg resolves the prediction method with
-  ## utils::getS3method("predict", class(object)[1]), which does not use S3
-  ## inheritance (class(l)[1] is "learner_mmrm", class(l$fit)[1] is
-  ## "estimate.mmrm"). Moreover, estimate(<learner>) fits the model.
-  ex <- lava::expectation(f = stats::predict, object = l$fit, data = d)
+  ex <- lava::expectation(f = stats::predict, object = l, data = d)
   expect_true(inherits(ex, "estimate"))
   expect_equal(
     as.numeric(coef(ex)),
@@ -146,7 +141,7 @@ test_mmrm_expectation <- function() {
   ## the model was fitted on). Modify data such that predictions change
   d2 <- d
   d2$a <- factor(rep("1", nrow(d2)), levels = levels(d$a))
-  ex2 <- lava::expectation(f = stats::predict, object = l$fit, data = d2)
+  ex2 <- lava::expectation(f = stats::predict, object = l, data = d2)
   expect_equal(
     as.numeric(coef(ex2)),
     mean(l$predict(newdata = d2))
