@@ -342,8 +342,8 @@ And we can then fit the DRE with the syntax
 riskreg(y~a, nuisance=~x+z, data=d2, type="rd")
 ```
 
-                Estimate Std.Err  2.5% 97.5% P-value
-    (Intercept)   0.9781 0.02046 0.938 1.018       0
+                Estimate Std.Err   2.5% 97.5% P-value
+    (Intercept)   0.9913 0.02035 0.9514 1.031       0
 
 ### Influence-function
 
