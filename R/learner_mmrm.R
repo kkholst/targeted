@@ -13,7 +13,6 @@
 #'   which case predictions are made at the last visit.
 #' @export
 #' @examples
-#' \dontrun{
 #' lr <- learner_mmrm(FEV1 ~ ARMCD * AVISIT + us(AVISIT | USUBJID))
 #' lr$estimate(mmrm::fev_data)
 #' lr$fit
@@ -21,7 +20,6 @@
 #'
 #' # predictions at the second visit
 #' head(lr$predict(mmrm::fev_data, time = 2))
-#' }
 learner_mmrm <- function(formula,
                          covariance = NULL,
                          contrasts = NULL,
@@ -53,8 +51,12 @@ learner_mmrm <- function(formula,
     return(est)
   }
   args$predict <- function(object, newdata = NULL, p = coef(object), ...) {
-    dots <- list(...)
-    args <- c(list(object, newdata = newdata, p = p), dots)
+    ## `p` must remain an explicit formal and be forwarded explicitly (not be
+    ## absorbed by the ellipsis): lava::expectation() requires `p` among the
+    ## arguments of the prediction function (lava:::checkarg) when the fit is
+    ## used as an imputation model. `time` (default NULL) and `data` (alias of
+    ## `newdata`, resolved by lava::resolve_newdata) are forwarded via `...`.
+    args <- c(list(object, newdata = newdata, p = p), list(...))
     do.call(stats::predict, args)
   }
   mod <- do.call(learner$new, args)

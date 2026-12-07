@@ -586,7 +586,7 @@ moi_indirect <- function(data,
 #' @param return.all if TRUE the `estimate` component additionally includes the
 #'   intermediate estimates: \eqn{E[\Delta Y|A=a]}, \eqn{P(\Delta=0|A=a)} and
 #'   \eqn{E[U|A=a, \Delta=0]} for the sub-target estimator, and
-#'   \eqn{E[\tilde{Y}| A = a] without the imputation parameter
+#'   \eqn{E[\tilde{Y}| A = a]} without the imputation parameter
 #'   influence function correction for the direct
 #'   estimator
 #' @inheritParams cate

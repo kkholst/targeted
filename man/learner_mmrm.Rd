@@ -63,7 +63,6 @@ are imputed from the response pattern of the remaining visits (see
 \code{predict.estimate.mmrm} of the lava package).
 }
 \examples{
-\dontrun{
 lr <- learner_mmrm(FEV1 ~ ARMCD * AVISIT + us(AVISIT | USUBJID))
 lr$estimate(mmrm::fev_data)
 lr$fit
@@ -71,5 +70,4 @@ head(lr$predict(mmrm::fev_data))
 
 # predictions at the second visit
 head(lr$predict(mmrm::fev_data, time = 2))
-}
 }
