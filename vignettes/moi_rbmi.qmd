@@ -1,0 +1,327 @@
+---
+title: "One-step imputation with `moi()` compared to `rbmi`"
+author: Andreas Nordland
+date: "`r Sys.Date()`"
+format:
+  html:
+    toc: true
+    html-math-method: mathjax
+execute:
+  echo: true
+  warning: false
+  collapse: true
+  comment: "#>"
+vignette: >
+  %\VignetteIndexEntry{One-step imputation and rbmi}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+library("targeted")
+has_pkgs <- requireNamespace("rbmi", quietly = TRUE) &&
+  requireNamespace("mmrm", quietly = TRUE)
+knitr::opts_chunk$set(eval = has_pkgs)
+```
+
+```{r, eval = TRUE, echo = FALSE, results = "asis"}
+if (!has_pkgs) {
+  cat("**The packages `rbmi` and `mmrm` are required to run the code in this",
+      "vignette.**\n")
+}
+```
+
+# Introduction
+
+In longitudinal clinical trials, outcomes after an intercurrent event (ICE),
+such as discontinuation of study treatment, are often handled by
+*reference-based* imputation. Under **copy reference (CR)** the missing
+outcomes of a subject are imputed from the distribution of the reference
+(control) arm, conditionally on the subject's own observed outcomes.
+
+The `moi()` function of `targeted` estimates the treatment effect with a
+*one-step imputation* estimator: the imputed outcome
+$$
+\tilde Y = \Delta Y + (1 - \Delta)\, U(X, A, Z; \hat\theta),
+$$
+where $U$ is the conditional mean of the missing outcome under the imputation
+model, is analysed with a one-step (AIPW) estimator, and the uncertainty of the
+imputation parameter $\hat\theta$ enters through an additional influence
+function term. Standard errors are therefore obtained from a single model fit.
+The imputation model is a mixed model for repeated measures (MMRM) fitted with
+the [`mmrm`](https://CRAN.R-project.org/package=mmrm) package via
+`learner_mmrm()`. Copy reference is obtained by fitting the imputation model on
+the reference arm only (`imputation.subset`), without a treatment term.
+
+The [`rbmi`](https://CRAN.R-project.org/package=rbmi) package implements
+reference-based imputation. With conditional mean imputation, `rbmi` replaces
+each missing outcome by the same conditional mean, analyses the completed data
+with an ANCOVA at each visit and obtains standard errors with the jackknife.
+
+This vignette applies `moi()` to the antidepressant trial of the `rbmi`
+documentation, and compares it with an `rbmi` analysis with the same copy
+reference imputation model.
+
+# Data
+
+We use the `antidepressant_data` of `rbmi`: the change from baseline in the
+HAMD-17 score (`CHANGE`) at visits 4 to 7 for 172 patients
+randomised to `DRUG` or `PLACEBO`, adjusted for the baseline score `BASVAL`.
+Patients who discontinue have no rows after the discontinuation, so the data
+are first expanded to all patient and visit combinations with
+`lava::complete_visits()`.
+
+One patient (3618) has an intermittent missing value at visit 5 that is not
+related to an ICE, which `rbmi` would impute under missing at random. To ease
+the comparison of the imputation methods, this patient is removed, such that
+all missing outcomes occur after discontinuation (monotone missingness).
+
+```{r data}
+library("rbmi")
+library("mmrm")
+library("lava")
+
+data("antidepressant_data", package = "rbmi")
+dat <- complete_visits(data = antidepressant_data,
+                       id = "PATIENT",
+                       time = "VISIT",
+                       response = "CHANGE")
+dat <- as.data.frame(dat)
+dat <- droplevels(dat[dat$PATIENT != "3618", ])
+dat <- dat[order(dat$PATIENT, dat$VISIT), ]
+
+dim(dat)
+## number of missing outcomes per visit and treatment arm
+with(dat, table(VISIT, THERAPY, missing = is.na(CHANGE)))[, , "TRUE"]
+```
+
+# `moi()`
+
+For `moi()` the data stay in long format. The imputation model is an MMRM
+without treatment term, fitted on the placebo arm only (copy reference). The
+subject and visit variables are taken from the covariance structure
+`us(VISIT | PATIENT)` of the model formula, and `visit = "7"` defines the
+target. The response model is a linear model with treatment and the baseline
+score, and the treatment model is an intercept only model for the (factor)
+treatment `THERAPY`.
+
+The influence function of the imputation parameter is based on the score of
+the likelihood, so the MMRM is fitted with maximum likelihood (`reml = FALSE`,
+the default of `learner_mmrm()`). The optimizer tolerance is tightened to make
+sure that the maximum of the likelihood is reached.
+
+```{r moi}
+control <- mmrm_control(
+  optimizer = "nlminb",
+  optimizer_control = list(eval.max = 2000, iter.max = 2000, abs.tol = 1e-13)
+)
+
+time_moi <- system.time(
+  fit_moi <- moi(
+    response.model = CHANGE ~ THERAPY + BASVAL,
+    treatment.model = THERAPY ~ 1,
+    imputation.model = learner_mmrm(CHANGE ~ BASVAL * VISIT +
+                                      us(VISIT | PATIENT),
+                                    control = control),
+    imputation.subset = "THERAPY == 'PLACEBO'",
+    data = dat,
+    visit = "7"
+  )
+)
+fit_moi$estimate
+```
+
+The first two rows are the means in the `PLACEBO` and `DRUG` arm at visit 7,
+and the last row is their difference `PLACEBO` minus `DRUG`.
+
+The standard errors above are based on the empirical variance of the influence
+function, which tends to be too small in small samples. `lava` provides
+small sample adjustments through the `type` argument of `summary()` (see
+`?lava::summary.estimate`). Here we use the HC3-type adjustment, which inflates
+the influence function of each patient according to its leverage and
+approximates the jackknife:
+
+```{r moi-hc3}
+summary(fit_moi$estimate, type = "hc3")$coefmat
+```
+
+# `rbmi`
+
+`rbmi` needs a data set describing the ICEs: the first visit with a missing
+outcome and the imputation strategy. As the missingness is monotone, the ICE
+is the first visit with a missing outcome for every patient with missing data.
+
+```{r ice}
+dat_ice <- do.call(rbind, lapply(split(dat, dat$PATIENT), function(x) {
+  first <- which(is.na(x$CHANGE))
+  if (length(first) > 0) x[first[1], c("PATIENT", "VISIT")]
+}))
+dat_ice$strategy <- "CR"
+nrow(dat_ice)
+```
+
+`rbmi` fits a single MMRM to both arms. To obtain the copy reference
+imputation model of `moi()`, all mean parameters depend on the arm
+(`BASVAL * VISIT * THERAPY`), the covariance matrices are arm specific
+(`same_cov = FALSE`) and the model is estimated with ML (`REML = FALSE`). The
+placebo part of this model is then the imputation model of `moi()`. The
+completed data are analysed with an ANCOVA with `BASVAL` at each visit, and
+standard errors are obtained with the jackknife.
+
+```{r rbmi}
+vars <- set_vars(outcome = "CHANGE",
+                 visit = "VISIT",
+                 subjid = "PATIENT",
+                 group = "THERAPY",
+                 covariates = "BASVAL*VISIT*THERAPY")
+method <- method_condmean(covariance = "us",
+                          same_cov = FALSE,
+                          REML = FALSE,
+                          type = "jackknife")
+
+set.seed(987)
+time_rbmi <- system.time({
+  draw_obj <- draws(data = dat, data_ice = dat_ice, vars = vars,
+                    method = method, quiet = TRUE)
+  impute_obj <- impute(draw_obj,
+                       references = c("DRUG" = "PLACEBO",
+                                      "PLACEBO" = "PLACEBO"))
+  ana_obj <- analyse(impute_obj, ancova,
+                     vars = set_vars(subjid = "PATIENT",
+                                     outcome = "CHANGE",
+                                     visit = "VISIT",
+                                     group = "THERAPY",
+                                     covariates = "BASVAL"))
+  pool_obj <- as.data.frame(pool(ana_obj))
+})
+pool_obj[grepl("_7$", pool_obj$parameter), 1:5]
+```
+
+The ANCOVA uses the first level of `THERAPY` as reference, so `lsm_ref_7`
+and `lsm_alt_7` are the means in the `DRUG` and `PLACEBO` arm at visit 7, and
+`trt_7` is the difference `PLACEBO` minus `DRUG`.
+
+# Imputations
+
+The imputed values at visit 7 of `rbmi` can be compared directly with the
+imputation function of `moi()`:
+
+```{r imputed}
+## completed data of the first imputation (the full data set), with the
+## original patient ids
+imputed <- extract_imputed_dfs(impute_obj, index = 1, idmap = TRUE)[[1]]
+imputed$PATIENT <- attr(imputed, "idmap")[as.character(imputed$PATIENT)]
+imputed <- imputed[imputed$VISIT == "7", ]
+
+## predict.estimate.mmrm uses the position of the visit in levels(VISIT)
+U <- fit_moi$imputation.model$predict(newdata = dat,
+                                      time = match("7", levels(dat$VISIT)))
+visit7 <- dat[dat$VISIT == "7", ]
+missing7 <- as.character(visit7$PATIENT[is.na(visit7$CHANGE)])
+
+diff_imp <- setNames(imputed$CHANGE, imputed$PATIENT)[missing7] - U[missing7]
+summary(diff_imp)
+```
+
+The imputations agree up to `r if (has_pkgs) signif(max(abs(diff_imp)), 2)`.
+The remaining difference is due to the optimizer tolerance: `rbmi` fits the
+MMRM with the default settings of `mmrm::mmrm()`, which cannot be changed, while
+`moi()` used the tightened tolerance. Refitting the joint model of `rbmi` with
+`mmrm` shows that the default fit reproduces `rbmi`, and that the tightened fit
+attains a (slightly) higher likelihood, at which the placebo covariance matrix
+equals that of `moi()`:
+
+```{r tolerance}
+formula_joint <- CHANGE ~ BASVAL * VISIT * THERAPY +
+  us(VISIT | THERAPY / PATIENT)
+joint_default <- mmrm(formula_joint, data = dat, reml = FALSE)
+joint_tight <- mmrm(formula_joint, data = dat, reml = FALSE,
+                    control = control)
+
+sigma_rbmi <- draw_obj$samples[[1]]$sigma$PLACEBO
+sigma_moi <- VarCorr(fit_moi$imputation.model$fit$fit)
+
+c(
+  "rbmi vs mmrm (default)" =
+    max(abs(sigma_rbmi - VarCorr(joint_default)$PLACEBO)),
+  "rbmi vs mmrm (tight)" =
+    max(abs(sigma_rbmi - VarCorr(joint_tight)$PLACEBO)),
+  "moi vs mmrm (tight)" =
+    max(abs(sigma_moi - VarCorr(joint_tight)$PLACEBO))
+)
+
+## gain in log-likelihood of the tightened fit over the default fit
+as.numeric(logLik(joint_tight) - logLik(joint_default))
+```
+
+# Comparison
+
+```{r comparison}
+parameters <- c("E[Y(PLACEBO)]", "E[Y(DRUG)]", "PLACEBO - DRUG")
+p <- pool_obj[match(c("lsm_alt_7", "lsm_ref_7", "trt_7"),
+                    pool_obj$parameter), ]
+est_moi <- fit_moi$estimate
+comparison <- data.frame(
+  parameter = parameters,
+  moi = coef(est_moi),
+  rbmi = p$est,
+  se.moi = sqrt(diag(vcov(est_moi))),
+  se.moi.hc3 = summary(est_moi, type = "hc3")$coefmat[, "Std.Err"],
+  se.rbmi = p$se
+)
+rownames(comparison) <- NULL
+comparison[, -1] <- round(comparison[, -1], 3)
+comparison
+```
+
+```{r timing}
+c(moi = time_moi[["elapsed"]], rbmi = time_rbmi[["elapsed"]])
+```
+
+The point estimates of `moi()` and `rbmi` coincide up to the optimizer
+tolerance. This is expected: both analyse the same imputed outcomes with a
+linear model in treatment and `BASVAL`, and for such a model the one-step
+estimator of `moi()` and the ANCOVA least squares means agree. The differences
+between the two analyses are:
+
+* **Standard errors.** `rbmi` uses the jackknife, which refits the MMRM once
+  per patient, while `moi()` uses the influence function of a single fit. The
+  jackknife standard errors are slightly larger than the unadjusted standard
+  errors of `moi()`; the HC3 adjustment brings them close to the jackknife, in
+  particular for the treatment difference.
+* **Estimation of the imputation model.** The influence function of `moi()` is
+  derived from the likelihood score, so `moi()` requires ML. With REML the
+  empirical mean of the influence function is not zero, which is flagged by
+  `lava`.
+* **Imputation strategy.** `rbmi` applies copy reference only after the ICE
+  and imputes intermittent missing values under MAR, whereas `moi()` imputes
+  every missing outcome at the target visit with the reference model. With the
+  monotone missingness of this data set the two strategies coincide.
+* **Computation time.** With the jackknife `rbmi` fits the MMRM
+  `r if (has_pkgs) length(unique(dat$PATIENT)) + 1` times, `moi()` once. Most of
+  the computation time of `moi()` is not spent on fitting the MMRM, but on
+  numerical derivatives of the conditional mean predictions with respect to the
+  MMRM parameters, which are needed for the influence function of the
+  imputation parameter. Once exact (analytic) derivatives are implemented, the
+  computation time of `moi()` will be considerably shorter.
+
+# Limitations
+
+* Only copy reference can be expressed by `moi()` at present, as it amounts to
+  fitting the imputation model on the reference arm. Jump to reference and the
+  other `rbmi` strategies combine the reference model with the subject's own
+  arm before the ICE and require a different imputation function.
+* `learner_mmrm()` imputation models are only supported with
+  `type = "direct"`.
+
+# Disclosure
+
+Parts of this vignette (code and text) were drafted with the assistance of an
+AI coding assistant (Claude, Anthropic) and were reviewed, verified and edited
+by the author, who takes full responsibility for the content.
+
+# Session information
+
+```{r session}
+sessionInfo()
+```
