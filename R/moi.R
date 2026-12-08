@@ -281,7 +281,6 @@ moi_missing <- function(data,
 ## attr(., "ic.theta") equals E[S nabla U(theta)] %*% epsilon with
 ## S = {A = a, Delta = 0}, so dividing by g(a) gives term 3.
 ##
-## `imputation` is the context returned by .moi_imputation_context().
 ## Returns a list with `per_level` (lava::estimate with the two per-arm
 ## potential outcomes and their influence functions), `levels`,
 ## `imputation.model`, and `intermediate` (the uncorrected cate() per-arm
@@ -587,7 +586,7 @@ moi_indirect <- function(data,
 #' @param return.all if TRUE the `estimate` component additionally includes the
 #'   intermediate estimates: \eqn{E[\Delta Y|A=a]}, \eqn{P(\Delta=0|A=a)} and
 #'   \eqn{E[U|A=a, \Delta=0]} for the sub-target estimator, and
-#'   \eqn{E[\tilde{Y}| A = a] without the imputation parameter
+#'   \eqn{E[\tilde{Y}| A = a]} without the imputation parameter
 #'   influence function correction for the direct
 #'   estimator
 #' @inheritParams cate
