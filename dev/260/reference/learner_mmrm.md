@@ -113,6 +113,31 @@ lr$fit
 #> sigma8               12.4873  4.6490  3.3754  21.599 7.231e-03
 #> sigma9                8.5336  4.0011  0.6916  16.376 3.294e-02
 #> sigma10             101.1444 13.9682 73.7672 128.522 4.453e-13
+#> 
+#> mmrm fit
+#> 
+#> Data:        data (used 537 observations from 197 subjects with maximum 4 
+#> timepoints)
+#> Covariance:  unstructured (10 variance parameters)
+#> Inference:   ML
+#> Deviance:    3460.145
+#> 
+#> Coefficients: 
+#>         (Intercept)            ARMCDTRT          AVISITVIS2          AVISITVIS3 
+#>          32.7056463           4.4655497           4.8958650          10.3071850 
+#>          AVISITVIS4 ARMCDTRT:AVISITVIS2 ARMCDTRT:AVISITVIS3 ARMCDTRT:AVISITVIS4 
+#>          15.2673956          -0.2665708          -0.8246408           0.5031905 
+#> 
+#> Model Inference Optimization:
+#> Converged with code 0 and message: convergence: rel_reduction_of_f <= factr*epsmch
+#> Covariance structure:
+#> $sigma
+#>           [,1]      [,2]      [,3]       [,4]
+#> [1,] 44.510017 18.455334  9.578459  19.169097
+#> [2,] 18.455334 29.647403  6.943145  12.487290
+#> [3,]  9.578459  6.943145 20.138691   8.533572
+#> [4,] 19.169097 12.487290  8.533572 101.144444
+#> 
 head(lr$predict(mmrm::fev_data))
 #>      PT1      PT2      PT3      PT4      PT5      PT6 
 #> 20.48379 48.80809 37.16444 54.45055 41.71154 46.28291 

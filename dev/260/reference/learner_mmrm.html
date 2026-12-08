@@ -159,6 +159,31 @@ which case predictions are made at the last visit.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> sigma8               12.4873  4.6490  3.3754  21.599 7.231e-03</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> sigma9                8.5336  4.0011  0.6916  16.376 3.294e-02</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> sigma10             101.1444 13.9682 73.7672 128.522 4.453e-13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mmrm fit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Data:        data (used 537 observations from 197 subjects with maximum 4 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> timepoints)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Covariance:  unstructured (10 variance parameters)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Inference:   ML</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Deviance:    3460.145</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients: </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         (Intercept)            ARMCDTRT          AVISITVIS2          AVISITVIS3 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          32.7056463           4.4655497           4.8958650          10.3071850 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          AVISITVIS4 ARMCDTRT:AVISITVIS2 ARMCDTRT:AVISITVIS3 ARMCDTRT:AVISITVIS4 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          15.2673956          -0.2665708          -0.8246408           0.5031905 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Model Inference Optimization:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Converged with code 0 and message: convergence: rel_reduction_of_f &lt;= factr*epsmch</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Covariance structure:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $sigma</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           [,1]      [,2]      [,3]       [,4]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 44.510017 18.455334  9.578459  19.169097</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 18.455334 29.647403  6.943145  12.487290</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  9.578459  6.943145 20.138691   8.533572</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 19.169097 12.487290  8.533572 101.144444</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">lr</span><span class="op">$</span><span class="fu">predict</span><span class="op">(</span><span class="fu">mmrm</span><span class="fu">::</span><span class="va"><a href="https://openpharma.github.io/mmrm/latest-tag/reference/fev_data.html" class="external-link">fev_data</a></span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      PT1      PT2      PT3      PT4      PT5      PT6 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 20.48379 48.80809 37.16444 54.45055 41.71154 46.28291 </span>
