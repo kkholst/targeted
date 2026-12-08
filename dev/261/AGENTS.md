@@ -33,15 +33,18 @@ via Rcpp + RcppArmadillo.
   tinytest; use during iteration to skip reinstall.
 - `make test-slow` — runs `inst/slowtest/` (expensive, not in normal
   `make test`).
-- `make lint` — `lintr::lint_package()`. Config in `.lintr` (line 80,
-  tidyverse-ish, several linters disabled).
+- `make lint` —
+  [`lintr::lint_package()`](https://lintr.r-lib.org/reference/lint.html).
+  Config in `.lintr` (line 80, tidyverse-ish, several linters disabled).
 - `make doc` — regenerate roxygen man pages, RcppExports, and README.
   Run after editing roxygen blocks, exported symbols, or
   `inst/README.Rmd`.
 - `make rcpp` — only
   [`Rcpp::compileAttributes()`](https://rdrr.io/pkg/Rcpp/man/compileAttributes.html).
   Run after adding/removing `// [[Rcpp::export]]`.
-- `make install` — `remotes::install_local`, needed before `make test`.
+- `make install` —
+  [`remotes::install_local`](https://remotes.r-lib.org/reference/install_local.html),
+  needed before `make test`.
 
 Run a single test file (no built-in target):
 `R -e 'devtools::load_all("."); tinytest::run_test_file("inst/tinytest/test_cate.R")'`.
