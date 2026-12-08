@@ -103,7 +103,7 @@ print(s)
 #> 
 #> Estimate arguments: nfolds=10, meta.learner=<function>, model.score=<function> 
 #> Predict arguments:   
-#> Formula: y ~ 1 <environment: 0x5b788e875b90> 
+#> Formula: y ~ 1 <environment: 0x63c1718da210> 
 #> ─────────────────────────────────────
 #>          score    weight
 #> mean 5.2979078 0.0313786

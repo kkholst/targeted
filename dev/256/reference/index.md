@@ -43,6 +43,7 @@
 - [`learner_hal()`](learner_hal.md) : Construct a learner
 - [`learner_isoreg()`](learner_isoreg.md) : Construct a learner
 - [`learner_mars()`](learner_mars.md) : Construct a learner
+- [`learner_mmrm()`](learner_mmrm.md) : Construct a learner
 - [`learner_naivebayes()`](learner_naivebayes.md) : Construct a learner
 - [`learner_sl()`](learner_sl.md) : Construct a learner
 - [`learner_stratify()`](learner_stratify.md) : Construct stratified

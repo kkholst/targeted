@@ -343,7 +343,7 @@ riskreg(y~a, nuisance=~x+z, data=d2, type="rd")
 ```
 
                 Estimate Std.Err   2.5% 97.5% P-value
-    (Intercept)   0.9813 0.02022 0.9416 1.021       0
+    (Intercept)    1.026 0.02107 0.9844 1.067       0
 
 ### Influence-function
 
@@ -400,12 +400,12 @@ sessionInfo()
 
     loaded via a namespace (and not attached):
      [1] cli_3.6.6           knitr_1.52          rlang_1.3.0
-     [4] xfun_0.62           otel_0.3.0          jsonlite_2.0.0
-     [7] future.apply_1.21.0 listenv_1.1.0       lava_1.11
+     [4] xfun_0.63           otel_0.3.0          jsonlite_2.0.0
+     [7] future.apply_1.21.0 listenv_1.1.0       lava_1.11.9000
     [10] htmltools_0.5.9     rmarkdown_2.32      grid_4.6.2
     [13] evaluate_1.0.5      fastmap_1.2.0       yaml_2.3.12
     [16] compiler_4.6.2      codetools_0.2-20    Rcpp_1.1.2
-    [19] future_1.82.0       lattice_0.23-1      digest_0.6.39
+    [19] future_1.83.0       lattice_0.23-1      digest_0.6.39
     [22] R6_2.6.1            parallelly_1.50.0   parallel_4.6.2
     [25] splines_4.6.2       Matrix_1.7-6        tools_4.6.2
     [28] globals_0.20.0      survival_3.8-12    

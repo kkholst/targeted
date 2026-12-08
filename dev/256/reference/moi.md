@@ -108,6 +108,14 @@ moi(
   add seconder order term to IF to handle misspecification of outcome
   models
 
+- return.all:
+
+  if TRUE the `estimate` component additionally includes the
+  intermediate estimates: \\E\[\Delta Y\|A=a\]\\, \\P(\Delta=0\|A=a)\\
+  and \\E\[U\|A=a, \Delta=0\]\\ for the sub-target estimator, and
+  \\E\[\tilde{Y}\| A = a\]\\ without the imputation parameter influence
+  function correction for the direct estimator
+
 ## Value
 
 moi.targeted object
