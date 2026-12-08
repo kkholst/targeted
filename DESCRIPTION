@@ -37,7 +37,7 @@ Imports:
     abind,
     cli,
     future.apply,
-    lava (>= 1.10),
+    lava (>= 1.11.9000),
     methods,
     mets (>= 1.3.12),
     quadprog,
@@ -55,6 +55,7 @@ Suggests:
     grf,
     hal9001,
     mgcv,
+    mmrm,
     nnls,
     optimx,
     polle (>= 1.5),
@@ -67,6 +68,8 @@ Suggests:
     tinytest,
     viridisLite,
     xgboost (>= 3.1.2.1),
+Remotes:
+    kkholst/lava,
 BugReports: https://github.com/kkholst/targeted/issues
 URL: https://kkholst.github.io/targeted/, https://github.com/kkholst/targeted
 License: Apache License (== 2.0)
@@ -81,4 +84,4 @@ VignetteBuilder:
     quarto
 SystemRequirements: Quarto command line tools
     (https://github.com/quarto-dev/quarto-cli).
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
