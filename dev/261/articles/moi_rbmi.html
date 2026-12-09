@@ -61,7 +61,7 @@
 </h1>
 
       <p class="author">Andreas Nordland</p>
-      <p class="date">2026-12-08</p>
+      <p class="date">2026-12-09</p>
 
       <small class="dont-index">Source: <a href="https://github.com/kkholst/targeted/blob/feat(moi)-mmrm/vignettes/moi_rbmi.qmd" class="external-link"><code>vignettes/moi_rbmi.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
@@ -74,15 +74,33 @@
 
     <section class="section level2"><h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
-<p>In longitudinal clinical trials, outcomes after an intercurrent event (ICE), such as discontinuation of study treatment, are often handled by <em>reference-based</em> imputation. Under <strong>copy reference (CR)</strong> the missing outcomes of a subject are imputed from the distribution of the reference (control) arm, conditionally on the subject’s own observed outcomes.</p>
-<p>The <code><a href="../reference/moi.html">moi()</a></code> function of <code>targeted</code> estimates the treatment effect with a <em>one-step imputation</em> estimator: the imputed outcome <span class="math display">
-\tilde Y = \Delta Y + (1 - \Delta)\, U(X, A, Z; \hat\theta),
-</span> where <span class="math inline">U</span> is the conditional mean of the missing outcome under the imputation model, is analysed with a one-step (AIPW) estimator, and the uncertainty of the imputation parameter <span class="math inline">\hat\theta</span> enters through an additional influence function term. Standard errors are therefore obtained from a single model fit. The imputation model is a mixed model for repeated measures (MMRM) fitted with the <a href="https://CRAN.R-project.org/package=mmrm" class="external-link"><code>mmrm</code></a> package via <code><a href="../reference/learner_mmrm.html">learner_mmrm()</a></code>. Copy reference is obtained by fitting the imputation model on the reference arm only (<code>imputation.subset</code>), without a treatment term.</p>
-<p>The <a href="https://CRAN.R-project.org/package=rbmi" class="external-link"><code>rbmi</code></a> package implements reference-based imputation. With conditional mean imputation, <code>rbmi</code> replaces each missing outcome by the same conditional mean, analyses the completed data with an ANCOVA at each visit and obtains standard errors with the jackknife.</p>
-<p>This vignette applies <code><a href="../reference/moi.html">moi()</a></code> to the antidepressant trial of the <code>rbmi</code> documentation, and compares it with an <code>rbmi</code> analysis with the same copy reference imputation model.</p>
+<p>In longitudinal clinical trials, missing outcomes are often handled by <strong>reference-based</strong> imputation, accounting for relevant post-randomization information such as intercurrent events and intermediate outcomes.</p>
+<p>Mixed models for repeated measures (MMRM) are a common choice of imputation model for continuous outcomes. In this vignette, we show how to use this model for <strong>copy-reference</strong> imputation (<a href="https://doi.org/10.1080/10543406.2013.834911" class="external-link">Carpenter et al., 2013</a>).</p>
+<p>For illustrative purposes, assume that we observe baseline covariates <span class="math inline">X</span>, treatment <span class="math inline">A</span>, and outcomes <span class="math inline">Y_1</span> and <span class="math inline">Y_2</span>. Both <span class="math inline">Y_1</span> and <span class="math inline">Y_2</span> can be missing. Let <span class="math inline">\Delta_1</span> and <span class="math inline">\Delta_2</span> denote the associated non-missingness indicators. Using the notation introduced in the <a href="https://arxiv.org/abs/2606.07174" class="external-link">Nordland et al., 2026</a>, we let <span class="math inline">Z = (\Delta_1, \Delta_1 Y_1)</span>, <span class="math inline">\Delta = \Delta_2</span> and <span class="math inline">Y = Y_2</span>.</p>
+<p>We are interested in the average treatment effect on the imputed outcome <span class="math inline">\tilde Y</span>, defined as <span class="math display">
+\tilde Y(\theta^\ast) = \Delta Y + (1 - \Delta)\, U(X, Z; \theta^\ast),
+</span> where <span class="math inline">U</span> is the reference-based imputation model parametrized in <span class="math inline">\theta</span>.</p>
+<p>Specifically, we construct a copy-reference imputation model based on a linear model for <span class="math inline">(Y_1, Y_2)</span> given <span class="math inline">X</span> in the reference arm <span class="math display">\begin{align*}
+\begin{pmatrix}
+Y_1\\
+Y_2
+\end{pmatrix} \mid X, A = 0 \sim \mathcal{N}\Big(\mu(X; \beta), \Sigma \Big),
+\end{align*}</span> where <span class="math inline">\mu(X; \beta) = (\mu_1(X;\beta), \mu_2(X;\beta))^\top</span> is a known function parameterized by <span class="math inline">\beta</span>, and <span class="math inline">\Sigma</span> is the covariance matrix with entries <span class="math inline">(\sigma_1^2, \sigma_2^2, \sigma_{12})</span>. Under a missing-at-random assumption in the reference arm, the model can be fitted by maximum likelihood.</p>
+<p>The copy-reference imputation model is then given by the conditional-mean predictions implied by the above linear model <span class="math display">\begin{align*}
+U(X,Z; \theta) =
+\begin{cases}
+\mu_2(X; \beta) &amp; \text{if } \Delta_1 = 0, \\
+\mu_2(X; \beta) + \sigma_{12}\, \sigma_1^{-2}\{Y_1 - \mu_1(X;\beta)\}
+&amp; \text{if } \Delta_1 = 1.
+\end{cases}
+\end{align*}</span></p>
+<p>The <code><a href="../reference/moi.html">moi()</a></code> function of <code>targeted</code> estimates the imputed average treatment effect using a one-step (AIPW) estimator, accounting for the uncertainty of the estimated imputation parameter <span class="math inline">\hat\theta</span>.</p>
+<p>The mixed model for repeated measures is fitted using the <a href="https://CRAN.R-project.org/package=mmrm" class="external-link"><code>mmrm</code></a> package via <code><a href="../reference/learner_mmrm.html">learner_mmrm()</a></code>. Copy reference is obtained by fitting the imputation model on the reference arm only (<code>imputation.subset</code>).</p>
+<p>The <a href="https://CRAN.R-project.org/package=rbmi" class="external-link"><code>rbmi</code></a> package implements reference-based imputation. With conditional mean imputation, <code>rbmi</code> replaces each missing outcome by its conditional mean under the same imputation model, analyzes the completed data with an ANCOVA at each visit and obtains standard errors with the jackknife.</p>
+<p>This vignette applies <code><a href="../reference/moi.html">moi()</a></code> to the antidepressant trial of the <code>rbmi</code> documentation, and compares it with an <code>rbmi</code> analysis using the same copy-reference imputation model.</p>
 </section><section class="section level2"><h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>
 </h2>
-<p>We use the <code>antidepressant_data</code> of <code>rbmi</code>: the change from baseline in the HAMD-17 score (<code>CHANGE</code>) at visits 4 to 7 for 172 patients randomised to <code>DRUG</code> or <code>PLACEBO</code>, adjusted for the baseline score <code>BASVAL</code>. Patients who discontinue have no rows after the discontinuation, so the data are first expanded to all patient and visit combinations with <code><a href="https://kkholst.github.io/lava/reference/complete_visits.html" class="external-link">lava::complete_visits()</a></code>.</p>
+<p>We use the <code>antidepressant_data</code> of <code>rbmi</code>: the change from baseline in the HAMD-17 score (<code>CHANGE</code>) at visits 4 to 7 for 172 patients randomized to <code>DRUG</code> or <code>PLACEBO</code>, adjusted for the baseline score <code>BASVAL</code>. Patients who discontinue have no rows after the discontinuation, so the data are first expanded to all patient and visit combinations with <code><a href="https://kkholst.github.io/lava/reference/complete_visits.html" class="external-link">lava::complete_visits()</a></code>.</p>
 <p>One patient (3618) has an intermittent missing value at visit 5 that is not related to an ICE, which <code>rbmi</code> would impute under missing at random. To ease the comparison of the imputation methods, this patient is removed, such that all missing outcomes occur after discontinuation (monotone missingness).</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
@@ -118,7 +136,7 @@ VISIT DRUG PLACEBO
 </section><section class="section level2"><h2 id="moi">
 <code>moi()</code><a class="anchor" aria-label="anchor" href="#moi"></a>
 </h2>
-<p>For <code><a href="../reference/moi.html">moi()</a></code> the data stay in long format. The imputation model is an MMRM without treatment term, fitted on the placebo arm only (copy reference). The subject and visit variables are taken from the covariance structure <code>us(VISIT | PATIENT)</code> of the model formula, and <code>visit = "7"</code> defines the target. The response model is a linear model with treatment and the baseline score, and the treatment model is an intercept only model for the (factor) treatment <code>THERAPY</code>.</p>
+<p>The imputation model is an MMRM without treatment term, fitted on the placebo arm only (copy-reference). The subject and visit variables are taken from the covariance structure <code>us(VISIT | PATIENT)</code> of the model formula, and <code>visit = "7"</code> defines the target. The response model is a linear model with treatment and the baseline score, and the treatment model is an intercept only model for the (factor) treatment <code>THERAPY</code>.</p>
 <p>The influence function of the imputation parameter is based on the score of the likelihood, so the MMRM is fitted with maximum likelihood (<code>reml = FALSE</code>, the default of <code><a href="../reference/learner_mmrm.html">learner_mmrm()</a></code>). The optimizer tolerance is tightened to make sure that the maximum of the likelihood is reached.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
@@ -148,38 +166,31 @@ E[ỹ(DRUG)]                  -7.300  0.7659 -8.8008 -5.798 1.567e-21
 </div>
 </div>
 <p>The first two rows are the means in the <code>PLACEBO</code> and <code>DRUG</code> arm at visit 7, and the last row is their difference <code>PLACEBO</code> minus <code>DRUG</code>.</p>
-<p>The standard errors above are based on the empirical variance of the influence function, which tends to be too small in small samples. <code>lava</code> provides small sample adjustments through the <code>type</code> argument of <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> (see <code><a href="https://kkholst.github.io/lava/reference/summary.estimate.html" class="external-link">?lava::summary.estimate</a></code>). Here we use the HC3-type adjustment, which inflates the influence function of each patient according to its leverage and approximates the jackknife:</p>
+<p>The standard errors above are based on the empirical variance of the influence function. <code>lava</code> provides small sample adjustments through the <code>type</code> argument of <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> (see <code><a href="https://kkholst.github.io/lava/reference/summary.estimate.html" class="external-link">?lava::summary.estimate</a></code>). Here we use the HC3-type adjustment, which inflates the influence function of each patient according to its leverage and approximates the jackknife:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_moi</span><span class="op">$</span><span class="va">estimate</span>, type <span class="op">=</span> <span class="st">"hc3"</span><span class="op">)</span><span class="op">$</span><span class="va">coefmat</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_moi</span>, type <span class="op">=</span> <span class="st">"hc3"</span><span class="op">)</span><span class="op">$</span><span class="va">coefmat</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>                                Estimate   Std.Err       2.5%     97.5%
-E[ỹ(PLACEBO)]                  -4.820868 0.7504232 -6.2916706 -3.350066
-E[ỹ(DRUG)]                     -7.299611 0.7824176 -8.8331207 -5.766100
-[E[ỹ(PLACEBO)]] - [E[ỹ(DRUG)]]  2.478742 0.9937034  0.5311194  4.426365
-                                    P-value
-E[ỹ(PLACEBO)]                  1.325653e-10
-E[ỹ(DRUG)]                     1.063127e-20
-[E[ỹ(PLACEBO)]] - [E[ỹ(DRUG)]] 1.261529e-02</code></pre>
+<pre><code><span><span class="cn">NULL</span></span></code></pre>
 </div>
 </div>
 </section><section class="section level2"><h2 id="rbmi">
 <code>rbmi</code><a class="anchor" aria-label="anchor" href="#rbmi"></a>
 </h2>
-<p><code>rbmi</code> needs a data set describing the ICEs: the first visit with a missing outcome and the imputation strategy. As the missingness is monotone, the ICE is the first visit with a missing outcome for every patient with missing data.</p>
+<p><code>rbmi</code> needs a data set describing the imputation strategy for each missing visit outcome.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dat_ice</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">dat</span>, <span class="va">dat</span><span class="op">$</span><span class="va">PATIENT</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">first</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">CHANGE</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">first</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="va">x</span><span class="op">[</span><span class="va">first</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PATIENT"</span>, <span class="st">"VISIT"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">dat_ice</span><span class="op">$</span><span class="va">strategy</span> <span class="op">&lt;-</span> <span class="st">"CR"</span></span>
+<span><span class="va">dat_ice</span><span class="op">$</span><span class="va">strategy</span> <span class="op">&lt;-</span> <span class="st">"CR"</span> <span class="co"># copy-reference</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">dat_ice</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 43</code></pre>
 </div>
 </div>
-<p><code>rbmi</code> fits a single MMRM to both arms. To obtain the copy reference imputation model of <code><a href="../reference/moi.html">moi()</a></code>, all mean parameters depend on the arm (<code>BASVAL * VISIT * THERAPY</code>), the covariance matrices are arm specific (<code>same_cov = FALSE</code>) and the model is estimated with ML (<code>REML = FALSE</code>). The placebo part of this model is then the imputation model of <code><a href="../reference/moi.html">moi()</a></code>. The completed data are analysed with an ANCOVA with <code>BASVAL</code> at each visit, and standard errors are obtained with the jackknife.</p>
+<p><code>rbmi</code> fits a single MMRM to both arms. To obtain the copy-reference imputation model of <code><a href="../reference/moi.html">moi()</a></code>, all mean parameters depend on the arm (<code>BASVAL * VISIT * THERAPY</code>), the covariance matrices are arm specific (<code>same_cov = FALSE</code>) and the model is estimated with ML (<code>REML = FALSE</code>). The placebo part of this model is then the imputation model of <code><a href="../reference/moi.html">moi()</a></code>. The completed data are analyzed with an ANCOVA with <code>BASVAL</code> at each visit, and standard errors are obtained with the jackknife.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://openpharma.github.io/rbmi/latest-tag/reference/set_vars.html" class="external-link">set_vars</a></span><span class="op">(</span>outcome <span class="op">=</span> <span class="st">"CHANGE"</span>,</span>
@@ -216,65 +227,10 @@ E[ỹ(DRUG)]                     1.063127e-20
 </div>
 </div>
 <p>The ANCOVA uses the first level of <code>THERAPY</code> as reference, so <code>lsm_ref_7</code> and <code>lsm_alt_7</code> are the means in the <code>DRUG</code> and <code>PLACEBO</code> arm at visit 7, and <code>trt_7</code> is the difference <code>PLACEBO</code> minus <code>DRUG</code>.</p>
-</section><section class="section level2"><h2 id="imputations">Imputations<a class="anchor" aria-label="anchor" href="#imputations"></a>
-</h2>
-<p>The imputed values at visit 7 of <code>rbmi</code> can be compared directly with the imputation function of <code><a href="../reference/moi.html">moi()</a></code>:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co">## completed data of the first imputation (the full data set), with the</span></span>
-<span><span class="co">## original patient ids</span></span>
-<span><span class="va">imputed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://openpharma.github.io/rbmi/latest-tag/reference/extract_imputed_dfs.html" class="external-link">extract_imputed_dfs</a></span><span class="op">(</span><span class="va">impute_obj</span>, index <span class="op">=</span> <span class="fl">1</span>, idmap <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">imputed</span><span class="op">$</span><span class="va">PATIENT</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">imputed</span>, <span class="st">"idmap"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">imputed</span><span class="op">$</span><span class="va">PATIENT</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">imputed</span> <span class="op">&lt;-</span> <span class="va">imputed</span><span class="op">[</span><span class="va">imputed</span><span class="op">$</span><span class="va">VISIT</span> <span class="op">==</span> <span class="st">"7"</span>, <span class="op">]</span></span>
-<span></span>
-<span><span class="co">## predict.estimate.mmrm uses the position of the visit in levels(VISIT)</span></span>
-<span><span class="va">U</span> <span class="op">&lt;-</span> <span class="va">fit_moi</span><span class="op">$</span><span class="va">imputation.model</span><span class="op">$</span><span class="fu">predict</span><span class="op">(</span>newdata <span class="op">=</span> <span class="va">dat</span>,</span>
-<span>                                      time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="st">"7"</span>, <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">VISIT</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">visit7</span> <span class="op">&lt;-</span> <span class="va">dat</span><span class="op">[</span><span class="va">dat</span><span class="op">$</span><span class="va">VISIT</span> <span class="op">==</span> <span class="st">"7"</span>, <span class="op">]</span></span>
-<span><span class="va">missing7</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">visit7</span><span class="op">$</span><span class="va">PATIENT</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">visit7</span><span class="op">$</span><span class="va">CHANGE</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">diff_imp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">imputed</span><span class="op">$</span><span class="va">CHANGE</span>, <span class="va">imputed</span><span class="op">$</span><span class="va">PATIENT</span><span class="op">)</span><span class="op">[</span><span class="va">missing7</span><span class="op">]</span> <span class="op">-</span> <span class="va">U</span><span class="op">[</span><span class="va">missing7</span><span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">diff_imp</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>      Min.    1st Qu.     Median       Mean    3rd Qu.       Max.
--7.766e-04 -2.903e-04 -8.695e-05 -6.808e-05  2.971e-06  1.238e-03 </code></pre>
-</div>
-</div>
-<p>The imputations agree up to 0.0012. The remaining difference is due to the optimizer tolerance: <code>rbmi</code> fits the MMRM with the default settings of <code><a href="https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html" class="external-link">mmrm::mmrm()</a></code>, which cannot be changed, while <code><a href="../reference/moi.html">moi()</a></code> used the tightened tolerance. Refitting the joint model of <code>rbmi</code> with <code>mmrm</code> shows that the default fit reproduces <code>rbmi</code>, and that the tightened fit attains a (slightly) higher likelihood, at which the placebo covariance matrix equals that of <code><a href="../reference/moi.html">moi()</a></code>:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">formula_joint</span> <span class="op">&lt;-</span> <span class="va">CHANGE</span> <span class="op">~</span> <span class="va">BASVAL</span> <span class="op">*</span> <span class="va">VISIT</span> <span class="op">*</span> <span class="va">THERAPY</span> <span class="op">+</span></span>
-<span>  <span class="fu">us</span><span class="op">(</span><span class="va">VISIT</span> <span class="op">|</span> <span class="va">THERAPY</span> <span class="op">/</span> <span class="va">PATIENT</span><span class="op">)</span></span>
-<span><span class="va">joint_default</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html" class="external-link">mmrm</a></span><span class="op">(</span><span class="va">formula_joint</span>, data <span class="op">=</span> <span class="va">dat</span>, reml <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">joint_tight</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html" class="external-link">mmrm</a></span><span class="op">(</span><span class="va">formula_joint</span>, data <span class="op">=</span> <span class="va">dat</span>, reml <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>                    control <span class="op">=</span> <span class="va">control</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">sigma_rbmi</span> <span class="op">&lt;-</span> <span class="va">draw_obj</span><span class="op">$</span><span class="va">samples</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">sigma</span><span class="op">$</span><span class="va">PLACEBO</span></span>
-<span><span class="va">sigma_moi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/nlme/man/VarCorr.html" class="external-link">VarCorr</a></span><span class="op">(</span><span class="va">fit_moi</span><span class="op">$</span><span class="va">imputation.model</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="va">fit</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"rbmi vs mmrm (default)"</span> <span class="op">=</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sigma_rbmi</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/pkg/nlme/man/VarCorr.html" class="external-link">VarCorr</a></span><span class="op">(</span><span class="va">joint_default</span><span class="op">)</span><span class="op">$</span><span class="va">PLACEBO</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="st">"rbmi vs mmrm (tight)"</span> <span class="op">=</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sigma_rbmi</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/pkg/nlme/man/VarCorr.html" class="external-link">VarCorr</a></span><span class="op">(</span><span class="va">joint_tight</span><span class="op">)</span><span class="op">$</span><span class="va">PLACEBO</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="st">"moi vs mmrm (tight)"</span> <span class="op">=</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">sigma_moi</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/pkg/nlme/man/VarCorr.html" class="external-link">VarCorr</a></span><span class="op">(</span><span class="va">joint_tight</span><span class="op">)</span><span class="op">$</span><span class="va">PLACEBO</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>rbmi vs mmrm (default)   rbmi vs mmrm (tight)    moi vs mmrm (tight)
-          4.760636e-13           5.050447e-03           9.311307e-10 </code></pre>
-</div>
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co">## gain in log-likelihood of the tightened fit over the default fit</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">joint_tight</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">joint_default</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>[1] 4.228633e-06</code></pre>
-</div>
-</div>
 </section><section class="section level2"><h2 id="comparison">Comparison<a class="anchor" aria-label="anchor" href="#comparison"></a>
 </h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">parameters</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"E[Y(PLACEBO)]"</span>, <span class="st">"E[Y(DRUG)]"</span>, <span class="st">"PLACEBO - DRUG"</span><span class="op">)</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="va">pool_obj</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lsm_alt_7"</span>, <span class="st">"lsm_ref_7"</span>, <span class="st">"trt_7"</span><span class="op">)</span>,</span>
 <span>                    <span class="va">pool_obj</span><span class="op">$</span><span class="va">parameter</span><span class="op">)</span>, <span class="op">]</span></span>
@@ -298,14 +254,14 @@ E[ỹ(DRUG)]                     1.063127e-20
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>moi <span class="op">=</span> <span class="va">time_moi</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span>, rbmi <span class="op">=</span> <span class="va">time_rbmi</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   moi   rbmi
- 1.433 27.624 </code></pre>
+ 0.889 13.859 </code></pre>
 </div>
 </div>
-<p>The point estimates of <code><a href="../reference/moi.html">moi()</a></code> and <code>rbmi</code> coincide up to the optimizer tolerance. This is expected: both analyse the same imputed outcomes with a linear model in treatment and <code>BASVAL</code>, and for such a model the one-step estimator of <code><a href="../reference/moi.html">moi()</a></code> and the ANCOVA least squares means agree. The differences between the two analyses are:</p>
+<p>The point estimates of <code><a href="../reference/moi.html">moi()</a></code> and <code>rbmi</code> coincide. This is expected: both analyze the same imputed outcomes with a linear model in treatment and <code>BASVAL</code>, and for such a model the one-step estimator of <code><a href="../reference/moi.html">moi()</a></code> and the ANCOVA least squares means agree. Any remaining difference is due to the optimizer settings: <code>rbmi</code> fits the MMRM with the default settings of <code><a href="https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html" class="external-link">mmrm::mmrm()</a></code>, which cannot be changed, while <code><a href="../reference/moi.html">moi()</a></code> uses a tightened tolerance. The differences between the two analyses are:</p>
 <ul>
 <li>
 <strong>Standard errors.</strong> <code>rbmi</code> uses the jackknife, which refits the MMRM once per patient, while <code><a href="../reference/moi.html">moi()</a></code> uses the influence function of a single fit. The jackknife standard errors are slightly larger than the unadjusted standard errors of <code><a href="../reference/moi.html">moi()</a></code>; the HC3 adjustment brings them close to the jackknife, in particular for the treatment difference.</li>
@@ -318,16 +274,15 @@ E[ỹ(DRUG)]                     1.063127e-20
 </ul></section><section class="section level2"><h2 id="limitations">Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a>
 </h2>
 <ul>
-<li>Only copy reference can be expressed by <code><a href="../reference/moi.html">moi()</a></code> at present, as it amounts to fitting the imputation model on the reference arm. Jump to reference and the other <code>rbmi</code> strategies combine the reference model with the subject’s own arm before the ICE and require a different imputation function.</li>
-<li>
-<code><a href="../reference/learner_mmrm.html">learner_mmrm()</a></code> imputation models are only supported with <code>type = "direct"</code>.</li>
+<li>Only copy-reference can be expressed by <code><a href="../reference/moi.html">moi()</a></code> at present, as it amounts to fitting the imputation model on the reference arm. Jump-to-reference and the other <code>rbmi</code> strategies combine the reference model with the subject’s own arm before the missing outcome and require a different imputation function.</li>
+<li>At the moment <code><a href="../reference/moi.html">moi()</a></code> cannot handle different imputation strategies for different missing outcomes depending on intercurrent events.</li>
 </ul></section><section class="section level2"><h2 id="disclosure">Disclosure<a class="anchor" aria-label="anchor" href="#disclosure"></a>
 </h2>
 <p>Parts of this vignette (code and text) were drafted with the assistance of an AI coding assistant (Claude, Anthropic) and were reviewed, verified and edited by the author, who takes full responsibility for the content.</p>
 </section><section class="section level2"><h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
 </h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>R version 4.6.2 (2026-10-29)

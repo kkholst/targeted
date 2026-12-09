@@ -69,12 +69,16 @@ efficient one-step estimator
 <span>  imputation.augmentation.model <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  missing.model <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  nfolds <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  rep <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  silent <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  stratify <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  mc.cores <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  second.order <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  return.all <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'moi.targeted'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -130,8 +134,8 @@ subject variable of the model and must otherwise be identical to it</p></dd>
 
 <dt id="arg-visit">visit<a class="anchor" aria-label="anchor" href="#arg-visit"></a></dt>
 <dd><p>(character) the visit the target parameter is defined at, given
-as a level of the visit variable of the <a href="learner_mmrm.html">learner_mmrm</a> imputation model
-(and not as its position). Defaults to the last visit. Only the outcome
+as a level of the visit variable of the <a href="learner_mmrm.html">learner_mmrm</a> imputation model.
+Defaults to the last visit. Only the outcome
 frame is restricted to <code>visit</code>; the imputation model is still fitted on
 all visits. Not used for other imputation models</p></dd>
 
@@ -155,6 +159,13 @@ being missing, \(P(\Delta = 0 | A = a)\). Required when
 <dd><p>number of folds (positive integer), or a pre-specified list of
 fold indices where each element is an integer vector of observation indices
 forming a partition of <code>1:nrow(data)</code>.</p></dd>
+
+
+<dt id="arg-rep">rep<a class="anchor" aria-label="anchor" href="#arg-rep"></a></dt>
+<dd><p>number of replications of the cross-fitting procedure (see
+<a href="cate.html">cate</a>), averaging the estimates and influence functions of the
+replications. Only used for the cross-fitted outcome model, i.e., requires
+<code>nfolds &gt; 1</code>, and only supported with <code>type = "direct"</code></p></dd>
 
 
 <dt id="arg-silent">silent<a class="anchor" aria-label="anchor" href="#arg-silent"></a></dt>
@@ -183,6 +194,16 @@ intermediate estimates: \(E[\Delta Y|A=a]\), \(P(\Delta=0|A=a)\) and
 \(E[\tilde{Y}| A = a]\) without the imputation parameter
 influence function correction for the direct
 estimator</p></dd>
+
+
+<dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
+<dd><p>(moi.targeted) object returned by <code>moi()</code></p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>additional arguments passed on to <a href="https://kkholst.github.io/lava/reference/summary.estimate.html" class="external-link">lava::summary.estimate</a>, e.g.,
+<code>type = "hc3"</code> for a small-sample adjustment of the standard errors, or
+<code>level</code> for the confidence level</p></dd>
 
 </dl></div>
     <div class="section level2">

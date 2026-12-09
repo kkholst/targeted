@@ -20,12 +20,16 @@ moi(
   imputation.augmentation.model = NULL,
   missing.model = NULL,
   nfolds = 1,
+  rep = 1,
   silent = FALSE,
   stratify = FALSE,
   mc.cores = NULL,
   second.order = TRUE,
   return.all = FALSE
 )
+
+# S3 method for class 'moi.targeted'
+summary(object, ...)
 ```
 
 ## Arguments
@@ -83,10 +87,9 @@ moi(
 
   (character) the visit the target parameter is defined at, given as a
   level of the visit variable of the [learner_mmrm](learner_mmrm.md)
-  imputation model (and not as its position). Defaults to the last
-  visit. Only the outcome frame is restricted to `visit`; the imputation
-  model is still fitted on all visits. Not used for other imputation
-  models
+  imputation model. Defaults to the last visit. Only the outcome frame
+  is restricted to `visit`; the imputation model is still fitted on all
+  visits. Not used for other imputation models
 
 - imputation.augmentation.model:
 
@@ -108,6 +111,13 @@ moi(
   number of folds (positive integer), or a pre-specified list of fold
   indices where each element is an integer vector of observation indices
   forming a partition of `1:nrow(data)`.
+
+- rep:
+
+  number of replications of the cross-fitting procedure (see
+  [cate](cate.md)), averaging the estimates and influence functions of
+  the replications. Only used for the cross-fitted outcome model, i.e.,
+  requires `nfolds > 1`, and only supported with `type = "direct"`
 
 - silent:
 
@@ -134,6 +144,17 @@ moi(
   and \\E\[U\|A=a, \Delta=0\]\\ for the sub-target estimator, and
   \\E\[\tilde{Y}\| A = a\]\\ without the imputation parameter influence
   function correction for the direct estimator
+
+- object:
+
+  (moi.targeted) object returned by `moi()`
+
+- ...:
+
+  additional arguments passed on to
+  [lava::summary.estimate](https://kkholst.github.io/lava/reference/summary.estimate.html),
+  e.g., `type = "hc3"` for a small-sample adjustment of the standard
+  errors, or `level` for the confidence level
 
 ## Value
 
