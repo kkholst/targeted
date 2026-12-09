@@ -33,34 +33,70 @@ if (!has_pkgs) {
 
 # Introduction
 
-In longitudinal clinical trials, outcomes after an intercurrent event (ICE),
-such as discontinuation of study treatment, are often handled by
-*reference-based* imputation. Under **copy reference (CR)** the missing
-outcomes of a subject are imputed from the distribution of the reference
-(control) arm, conditionally on the subject's own observed outcomes.
+In longitudinal clinical trials, missing outcomes are often handled by
+*reference-based* imputation accounting for relevant post-randomization
+information such as intercurrent events and intermediate outcomes.
 
-The `moi()` function of `targeted` estimates the treatment effect with a
-*one-step imputation* estimator: the imputed outcome
+Mixed models for repeated measures are a common choice of imputation model
+for continuous outcomes. In this vignette, we showcase how to use this
+model for **copy-reference** imputation. [INSERT link to carpenter et al 2013]
+
+For illustrative purposes, assume that we observe baseline covariates $X$,
+treatment $A$, and
+outcomes $Y_1$ and $Y_2$. Both $Y_1$ and $Y_2$ can be missing. Let
+$\Delta_1$ and $\Delta_2$ denote the associated non-missingness indicators.
+Using the notation introduced in [Insert link to one-step imputation article]
+we let $Z = (\Delta_1, \Delta_1 Y_1)$, $\Delta = \Delta_2$ and $Y = Y_2$.
+
+We are interested in the average treatment
+effect for the imputed outcome $Y = Y_2$ defined as
 $$
-\tilde Y = \Delta Y + (1 - \Delta)\, U(X, A, Z; \hat\theta),
+\tilde Y = \Delta Y + (1 - \Delta)\, U(X, Z; \hat\theta),
 $$
-where $U$ is the conditional mean of the missing outcome under the imputation
-model, is analysed with a one-step (AIPW) estimator, and the uncertainty of the
-imputation parameter $\hat\theta$ enters through an additional influence
-function term. Standard errors are therefore obtained from a single model fit.
-The imputation model is a mixed model for repeated measures (MMRM) fitted with
+where $U$ is the conditional mean of the missing outcome under the
+reference-based imputation model
+
+Specifically, we construct a copy-reference imputation model on the basis of a
+linear model for $(Y_1, Y_2)$ given $X$ in the reference arm $A = 0$
+\begin{align*}
+\begin{pmatrix}
+Y_1\\
+Y_2
+\end{pmatrix} \mid A = 0 \sim \mathcal{N}\Big(\mu(X, \beta), \Sigma \Big),
+\end{align*}
+where $\mu(X; \beta) = (\mu_1(X;\beta), \mu_2(X;\beta))^\top$ is a
+known function parameterized in $\beta$ and $\Sigma$ is the covariance matrix
+with entries $(\sigma_1^2, \sigma_2^2, \sigma_{12})$. The model can be
+fitted using a maximum likelihood estimator.
+
+The copy-reference imputation model is then given by the conditional-mean
+predictions implied by the above linear model
+\begin{align*}
+U(X,Z; \theta) =
+\begin{cases}
+\mu_2(X; \beta) & \text{if } \Delta_1 = 0, \\
+\mu_2(X; \beta) + \sigma_{12}\, \sigma_1^{-2}\{Y_1 - \mu_1(X;\beta)\}
+& \text{if } \Delta_1 = 1.
+\end{cases}
+\end{align*}
+
+The `moi()` function of `targeted` estimates the imputed average treatment
+effect using a one-step (AIPW) estimator accounting for the uncertainty of the
+estimated imputation parameter $\hat\theta$.
+
+The mixed model for repeated measures is fitted using
 the [`mmrm`](https://CRAN.R-project.org/package=mmrm) package via
-`learner_mmrm()`. Copy reference is obtained by fitting the imputation model on
-the reference arm only (`imputation.subset`), without a treatment term.
+`learner_mmrm()`. Copy-reference is obtained by fitting the imputation model on
+the reference arm only (`imputation.subset`).
 
 The [`rbmi`](https://CRAN.R-project.org/package=rbmi) package implements
 reference-based imputation. With conditional mean imputation, `rbmi` replaces
-each missing outcome by the same conditional mean, analyses the completed data
+each missing outcome by the same imputation model, analyses the completed data
 with an ANCOVA at each visit and obtains standard errors with the jackknife.
 
 This vignette applies `moi()` to the antidepressant trial of the `rbmi`
-documentation, and compares it with an `rbmi` analysis with the same copy
-reference imputation model.
+documentation, and compares it with an `rbmi` analysis with the same
+copy-reference imputation model.
 
 # Data
 
@@ -201,59 +237,6 @@ The ANCOVA uses the first level of `THERAPY` as reference, so `lsm_ref_7`
 and `lsm_alt_7` are the means in the `DRUG` and `PLACEBO` arm at visit 7, and
 `trt_7` is the difference `PLACEBO` minus `DRUG`.
 
-# Imputations
-
-The imputed values at visit 7 of `rbmi` can be compared directly with the
-imputation function of `moi()`:
-
-```{r imputed}
-## completed data of the first imputation (the full data set), with the
-## original patient ids
-imputed <- extract_imputed_dfs(impute_obj, index = 1, idmap = TRUE)[[1]]
-imputed$PATIENT <- attr(imputed, "idmap")[as.character(imputed$PATIENT)]
-imputed <- imputed[imputed$VISIT == "7", ]
-
-## predict.estimate.mmrm uses the position of the visit in levels(VISIT)
-U <- fit_moi$imputation.model$predict(newdata = dat,
-                                      time = match("7", levels(dat$VISIT)))
-visit7 <- dat[dat$VISIT == "7", ]
-missing7 <- as.character(visit7$PATIENT[is.na(visit7$CHANGE)])
-
-diff_imp <- setNames(imputed$CHANGE, imputed$PATIENT)[missing7] - U[missing7]
-summary(diff_imp)
-```
-
-The imputations agree up to `r if (has_pkgs) signif(max(abs(diff_imp)), 2)`.
-The remaining difference is due to the optimizer tolerance: `rbmi` fits the
-MMRM with the default settings of `mmrm::mmrm()`, which cannot be changed, while
-`moi()` used the tightened tolerance. Refitting the joint model of `rbmi` with
-`mmrm` shows that the default fit reproduces `rbmi`, and that the tightened fit
-attains a (slightly) higher likelihood, at which the placebo covariance matrix
-equals that of `moi()`:
-
-```{r tolerance}
-formula_joint <- CHANGE ~ BASVAL * VISIT * THERAPY +
-  us(VISIT | THERAPY / PATIENT)
-joint_default <- mmrm(formula_joint, data = dat, reml = FALSE)
-joint_tight <- mmrm(formula_joint, data = dat, reml = FALSE,
-                    control = control)
-
-sigma_rbmi <- draw_obj$samples[[1]]$sigma$PLACEBO
-sigma_moi <- VarCorr(fit_moi$imputation.model$fit$fit)
-
-c(
-  "rbmi vs mmrm (default)" =
-    max(abs(sigma_rbmi - VarCorr(joint_default)$PLACEBO)),
-  "rbmi vs mmrm (tight)" =
-    max(abs(sigma_rbmi - VarCorr(joint_tight)$PLACEBO)),
-  "moi vs mmrm (tight)" =
-    max(abs(sigma_moi - VarCorr(joint_tight)$PLACEBO))
-)
-
-## gain in log-likelihood of the tightened fit over the default fit
-as.numeric(logLik(joint_tight) - logLik(joint_default))
-```
-
 # Comparison
 
 ```{r comparison}
@@ -278,11 +261,13 @@ comparison
 c(moi = time_moi[["elapsed"]], rbmi = time_rbmi[["elapsed"]])
 ```
 
-The point estimates of `moi()` and `rbmi` coincide up to the optimizer
-tolerance. This is expected: both analyse the same imputed outcomes with a
-linear model in treatment and `BASVAL`, and for such a model the one-step
-estimator of `moi()` and the ANCOVA least squares means agree. The differences
-between the two analyses are:
+The point estimates of `moi()` and `rbmi` coincide. This is expected: both
+analyse the same imputed outcomes with a linear model in treatment and
+`BASVAL`, and for such a model the one-step estimator of `moi()` and the ANCOVA
+least squares means agree. Any remaining difference is due to the optimizer
+settings: `rbmi` fits the MMRM with the default settings of `mmrm::mmrm()`,
+which cannot be changed, while `moi()` uses a tightened tolerance. The
+differences between the two analyses are:
 
 * **Standard errors.** `rbmi` uses the jackknife, which refits the MMRM once
   per patient, while `moi()` uses the influence function of a single fit. The
