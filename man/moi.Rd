@@ -16,6 +16,7 @@ moi(
   imputation.augmentation.model = NULL,
   missing.model = NULL,
   nfolds = 1,
+  rep = 1,
   silent = FALSE,
   stratify = FALSE,
   mc.cores = NULL,
@@ -58,8 +59,8 @@ model. \code{"indirect"} gives the sub-target estimator, which requires
 subject variable of the model and must otherwise be identical to it}
 
 \item{visit}{(character) the visit the target parameter is defined at, given
-as a level of the visit variable of the \link{learner_mmrm} imputation model
-(and not as its position). Defaults to the last visit. Only the outcome
+as a level of the visit variable of the \link{learner_mmrm} imputation model.
+Defaults to the last visit. Only the outcome
 frame is restricted to \code{visit}; the imputation model is still fitted on
 all visits. Not used for other imputation models}
 
@@ -77,6 +78,11 @@ being missing, \eqn{P(\Delta = 0 | A = a)}. Required when
 \item{nfolds}{number of folds (positive integer), or a pre-specified list of
 fold indices where each element is an integer vector of observation indices
 forming a partition of \code{1:nrow(data)}.}
+
+\item{rep}{number of replications of the cross-fitting procedure (see
+\link{cate}), averaging the estimates and influence functions of the
+replications. Only used for the cross-fitted outcome model, i.e., requires
+\code{nfolds > 1}, and only supported with \code{type = "direct"}}
 
 \item{silent}{suppress all messages and progressbars}
 

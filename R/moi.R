@@ -428,6 +428,7 @@ moi_direct <- function(data,
                        imputation.data = NULL,
                        visit = NULL,
                        nfolds = 1,
+                       rep = 1,
                        silent = FALSE,
                        stratify = FALSE,
                        mc.cores = NULL,
@@ -464,6 +465,7 @@ moi_direct <- function(data,
     data = data,
     id = id,
     nfolds = nfolds,
+    rep = rep,
     silent = silent,
     stratify = stratify,
     mc.cores = mc.cores,
@@ -737,6 +739,10 @@ moi_indirect <- function(data,
 #'   \eqn{E[\tilde{Y}| A = a]} without the imputation parameter
 #'   influence function correction for the direct
 #'   estimator
+#' @param rep number of replications of the cross-fitting procedure (see
+#'   [cate]), averaging the estimates and influence functions of the
+#'   replications. Only used for the cross-fitted outcome model, i.e., requires
+#'   `nfolds > 1`, and only supported with `type = "direct"`
 #' @inheritParams cate
 #' @return moi.targeted object. The list element `imputation.model` holds the
 #'   fitted imputation model (a [learner] object), which can be inspected for
@@ -785,6 +791,7 @@ moi <- function(response.model,
                 imputation.augmentation.model = NULL,
                 missing.model = NULL,
                 nfolds = 1,
+                rep = 1,
                 silent = FALSE,
                 stratify = FALSE,
                 mc.cores = NULL,
@@ -795,6 +802,10 @@ moi <- function(response.model,
 
   type <- match.arg(type)
   indirect <- identical(type, "indirect")
+  if (indirect && rep > 1) {
+    ## the folds of the first cate() call are reused in the subsequent calls
+    stop("'rep' > 1 is only supported with type = 'direct'")
+  }
 
   if (inherits(data, c("data.table", "tbl_df"))) {
     data <- as.data.frame(data)
@@ -915,6 +926,7 @@ moi <- function(response.model,
       data = data,
       id = id,
       nfolds = nfolds,
+      rep = rep,
       silent = silent,
       stratify = stratify,
       mc.cores = mc.cores,
@@ -953,6 +965,7 @@ moi <- function(response.model,
       imputation.data = imputation.data,
       visit = visit,
       nfolds = nfolds,
+      rep = rep,
       silent = silent,
       stratify = stratify,
       mc.cores = mc.cores,

@@ -161,6 +161,46 @@ test_moi_cate_passthrough_indirect <- function() {
 }
 test_moi_cate_passthrough_indirect()
 
+test_moi_rep_direct <- function() {
+  ## `rep` repeats the cross-fitting of the (direct) one-step estimator and
+  ## averages the estimates and influence functions of the replications
+  set.seed(7)
+  d <- sim_missing(300)
+  args <- list(
+    data = d,
+    response.model = y ~ a + x,
+    treatment.model = a ~ 1,
+    imputation.model = y ~ a + x,
+    imputation.subset = "!is.na(y)",
+    nfolds = 5,
+    silent = TRUE
+  )
+  set.seed(1)
+  res1 <- do.call(moi, c(args, list(rep = 1)))
+  set.seed(1)
+  res3 <- do.call(moi, c(args, list(rep = 3)))
+  expect_true(all(is.finite(coef(res3$estimate))))
+  expect_equal(dim(IC(res3$estimate)), dim(IC(res1$estimate)))
+  ## the replications use different folds
+  expect_false(isTRUE(all.equal(coef(res1$estimate), coef(res3$estimate))))
+
+  ## the folds of the first cate() call are reused by the sub-target estimator
+  expect_error(
+    moi(data = d,
+        response.model = y ~ a + x,
+        treatment.model = a ~ 1,
+        imputation.model = y ~ a + x,
+        imputation.subset = "!is.na(y)",
+        missing.model = ~ a + x,
+        type = "indirect",
+        nfolds = 3,
+        rep = 2,
+        silent = TRUE),
+    pattern = "only supported with type = 'direct'"
+  )
+}
+test_moi_rep_direct()
+
 test_moi_print_summary <- function() {
   set.seed(13)
   d <- sim_missing(300)
