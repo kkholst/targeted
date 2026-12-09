@@ -1013,14 +1013,19 @@ moi <- function(response.model,
   return(res)
 }
 
+#' @rdname moi
+#' @param object (moi.targeted) object returned by `moi()`
+#' @param ... additional arguments passed on to [lava::summary.estimate], e.g.,
+#'   `type = "hc3"` for a small-sample adjustment of the standard errors, or
+#'   `level` for the confidence level
 #' @export
 summary.moi.targeted <- function(object, ...) {
   B <- rbind(rep(0, length(coef(object))))
   B[1:2] <- c(1, -1)
   obj <- structure(list(
-    estimate = object$estimate,
+    estimate = summary(object$estimate, ...),
     call = object$call,
-    ate = lava::estimate(object$estimate, B)
+    ate = summary(lava::estimate(object$estimate, B), ...)
   ), class = "summary.moi.targeted")
   return(obj)
 }

@@ -2,6 +2,7 @@
 % Please edit documentation in R/moi.R
 \name{moi}
 \alias{moi}
+\alias{summary.moi.targeted}
 \title{average treatment effect estimation with Missing Outcome Imputation}
 \usage{
 moi(
@@ -23,6 +24,8 @@ moi(
   second.order = TRUE,
   return.all = FALSE
 )
+
+\method{summary}{moi.targeted}(object, ...)
 }
 \arguments{
 \item{response.model}{formula or learner object (formula => learner_glm).
@@ -101,6 +104,12 @@ intermediate estimates: \eqn{E[\Delta Y|A=a]}, \eqn{P(\Delta=0|A=a)} and
 \eqn{E[\tilde{Y}| A = a]} without the imputation parameter
 influence function correction for the direct
 estimator}
+
+\item{object}{(moi.targeted) object returned by \code{moi()}}
+
+\item{...}{additional arguments passed on to \link[lava:summary.estimate]{lava::summary.estimate}, e.g.,
+\code{type = "hc3"} for a small-sample adjustment of the standard errors, or
+\code{level} for the confidence level}
 }
 \value{
 moi.targeted object. The list element \code{imputation.model} holds the

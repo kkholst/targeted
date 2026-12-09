@@ -247,6 +247,25 @@ test_moi_print_summary <- function() {
   expect_true(any(grepl("Average Treatment Effect:", out, fixed = TRUE)))
   ## printed summary contains the tilde-y label
   expect_true(any(grepl(ty, out, fixed = TRUE)))
+
+  ## the default summary does not change the standard errors
+  expect_equal(s$estimate$coefmat[, "Std.Err"],
+               summary(res$estimate)$coefmat[, "Std.Err"])
+
+  ## additional arguments are passed on to lava::summary.estimate
+  s_hc3 <- summary(res, type = "hc3")
+  expect_equal(s_hc3$estimate$coefmat,
+               summary(res$estimate, type = "hc3")$coefmat)
+  expect_true(all(s_hc3$estimate$coefmat[, "Std.Err"] >
+                    s$estimate$coefmat[, "Std.Err"]))
+  expect_true(s_hc3$ate$coefmat[, "Std.Err"] > s$ate$coefmat[, "Std.Err"])
+  ## the point estimates are unchanged
+  expect_equal(s_hc3$estimate$coefmat[, "Estimate"],
+               s$estimate$coefmat[, "Estimate"])
+  s_level <- summary(res, level = 0.9)
+  expect_equal(colnames(s_level$estimate$coefmat)[3:4], c("5%", "95%"))
+  out_hc3 <- capture.output(print(s_hc3))
+  expect_true(any(grepl("Average Treatment Effect:", out_hc3, fixed = TRUE)))
 }
 test_moi_print_summary()
 
