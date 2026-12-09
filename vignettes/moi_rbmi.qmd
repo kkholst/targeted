@@ -34,7 +34,7 @@ if (!has_pkgs) {
 # Introduction
 
 In longitudinal clinical trials, missing outcomes are often handled by
-*reference-based* imputation, accounting for relevant post-randomization
+**reference-based** imputation, accounting for relevant post-randomization
 information such as intercurrent events and intermediate outcomes.
 
 Mixed models for repeated measures (MMRM) are a common choice of imputation
@@ -46,7 +46,7 @@ For illustrative purposes, assume that we observe baseline covariates $X$,
 treatment $A$, and outcomes $Y_1$ and $Y_2$. Both $Y_1$ and $Y_2$ can be
 missing. Let $\Delta_1$ and $\Delta_2$ denote the associated non-missingness
 indicators. Using the notation introduced in the
-[one-step imputation article](https://arxiv.org/abs/2606.07174), we let
+[Nordland et al., 2026](https://arxiv.org/abs/2606.07174), we let
 $Z = (\Delta_1, \Delta_1 Y_1)$, $\Delta = \Delta_2$ and $Y = Y_2$.
 
 We are interested in the average treatment effect on the imputed outcome
@@ -57,16 +57,17 @@ $$
 where $U$ is the reference-based imputation model parametrized in $\theta$.
 
 Specifically, we construct a copy-reference imputation model based on a
-linear model for $(Y_1, Y_2)$ given $X$ in the reference arm $A = 0$
+linear model for $(Y_1, Y_2)$ given $X$ in the reference arm
 \begin{align*}
 \begin{pmatrix}
 Y_1\\
 Y_2
-\end{pmatrix} \mid A = 0 \sim \mathcal{N}\Big(\mu(X; \beta), \Sigma \Big),
+\end{pmatrix} \mid X, A = 0 \sim \mathcal{N}\Big(\mu(X; \beta), \Sigma \Big),
 \end{align*}
 where $\mu(X; \beta) = (\mu_1(X;\beta), \mu_2(X;\beta))^\top$ is a
 known function parameterized by $\beta$, and $\Sigma$ is the covariance matrix
-with entries $(\sigma_1^2, \sigma_2^2, \sigma_{12})$. The model can be
+with entries $(\sigma_1^2, \sigma_2^2, \sigma_{12})$. Under a missing-at-random
+assumption in the reference arm, the model can be
 fitted by maximum likelihood.
 
 The copy-reference imputation model is then given by the conditional-mean
@@ -179,25 +180,24 @@ the influence function of each patient according to its leverage and
 approximates the jackknife:
 
 ```{r moi-hc3}
-summary(fit_moi, type = "hc3")
+summary(fit_moi, type = "hc3")$coefmat
 ```
 
 # `rbmi`
 
-`rbmi` needs a data set describing the ICEs: the first visit with a missing
-outcome and the imputation strategy. As the missingness is monotone, the ICE
-is the first visit with a missing outcome for every patient with missing data.
+`rbmi` needs a data set describing the imputation strategy for each missing
+visit outcome.
 
 ```{r ice}
 dat_ice <- do.call(rbind, lapply(split(dat, dat$PATIENT), function(x) {
   first <- which(is.na(x$CHANGE))
   if (length(first) > 0) x[first[1], c("PATIENT", "VISIT")]
 }))
-dat_ice$strategy <- "CR"
+dat_ice$strategy <- "CR" # copy-reference
 nrow(dat_ice)
 ```
 
-`rbmi` fits a single MMRM to both arms. To obtain the copy reference
+`rbmi` fits a single MMRM to both arms. To obtain the copy-reference
 imputation model of `moi()`, all mean parameters depend on the arm
 (`BASVAL * VISIT * THERAPY`), the covariance matrices are arm specific
 (`same_cov = FALSE`) and the model is estimated with ML (`REML = FALSE`). The
@@ -293,12 +293,12 @@ differences between the two analyses are:
 
 # Limitations
 
-* Only copy reference can be expressed by `moi()` at present, as it amounts to
-  fitting the imputation model on the reference arm. Jump to reference and the
+* Only copy-reference can be expressed by `moi()` at present, as it amounts to
+  fitting the imputation model on the reference arm. Jump-to-reference and the
   other `rbmi` strategies combine the reference model with the subject's own
-  arm before the ICE and require a different imputation function.
-* `learner_mmrm()` imputation models are only supported with
-  `type = "direct"`.
+  arm before the missing outcome and require a different imputation function.
+* At the moment `moi()` cannot handle different imputation strategies for different missing
+  outcomes depending on intercurrent events.
 
 # Disclosure
 
