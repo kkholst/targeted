@@ -109,11 +109,6 @@ Patients who discontinue have no rows after the discontinuation, so the data
 are first expanded to all patient and visit combinations with
 `lava::complete_visits()`.
 
-One patient (3618) has an intermittent missing value at visit 5 that is not
-related to an ICE, which `rbmi` would impute under missing at random. To ease
-the comparison of the imputation methods, this patient is removed, such that
-all missing outcomes occur after discontinuation (monotone missingness).
-
 ```{r data}
 library("rbmi")
 library("mmrm")
@@ -125,7 +120,6 @@ dat <- complete_visits(data = antidepressant_data,
                        time = "VISIT",
                        response = "CHANGE")
 dat <- as.data.frame(dat)
-dat <- droplevels(dat[dat$PATIENT != "3618", ])
 dat <- dat[order(dat$PATIENT, dat$VISIT), ]
 
 dim(dat)
@@ -180,18 +174,26 @@ the influence function of each patient according to its leverage and
 approximates the jackknife:
 
 ```{r moi-hc3}
-summary(fit_moi, type = "hc3")$coefmat
+summary(fit_moi, type = "hc3")$estimate$coefmat
 ```
 
 # `rbmi`
 
 `rbmi` needs a data set describing the imputation strategy for each missing
-visit outcome.
+visit outcome. The intercurrent event (ICE) is the discontinuation, i.e., the
+first missing visit of a patient whose outcomes are missing at all later
+visits. One patient (3618) has an intermittent missing value at visit 5 that is
+followed by observed outcomes. This is not an ICE, so the patient is not
+included in the data set, and `rbmi` imputes the missing value under missing at
+random (MAR).
 
 ```{r ice}
 dat_ice <- do.call(rbind, lapply(split(dat, dat$PATIENT), function(x) {
-  first <- which(is.na(x$CHANGE))
-  if (length(first) > 0) x[first[1], c("PATIENT", "VISIT")]
+  missing <- which(is.na(x$CHANGE))
+  ## discontinuation: all outcomes from the first missing visit are missing
+  if (length(missing) > 0 && all(is.na(x$CHANGE[missing[1]:nrow(x)]))) {
+    x[missing[1], c("PATIENT", "VISIT")]
+  }
 }))
 dat_ice$strategy <- "CR" # copy-reference
 nrow(dat_ice)
@@ -280,9 +282,10 @@ differences between the two analyses are:
   empirical mean of the influence function is not zero, which is flagged by
   `lava`.
 * **Imputation strategy.** `rbmi` applies copy reference only after the ICE
-  and imputes intermittent missing values under MAR, whereas `moi()` imputes
-  every missing outcome at the target visit with the reference model. With the
-  monotone missingness of this data set the two strategies coincide.
+  and imputes intermittent missing values under MAR (patient 3618 at visit 5),
+  whereas `moi()` imputes every missing outcome at the target visit with the
+  reference model. At the target visit (visit 7) all missing outcomes are
+  discontinuations, so the two strategies coincide.
 * **Computation time.** With the jackknife `rbmi` fits the MMRM
   `r if (has_pkgs) length(unique(dat$PATIENT)) + 1` times, `moi()` once. Most of
   the computation time of `moi()` is not spent on fitting the MMRM, but on
