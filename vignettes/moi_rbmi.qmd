@@ -166,17 +166,6 @@ fit_moi$estimate
 The first two rows are the means in the `PLACEBO` and `DRUG` arm at visit 7,
 and the last row is their difference `PLACEBO` minus `DRUG`.
 
-The standard errors above are based on the empirical variance of the influence
-function. `lava` provides
-small sample adjustments through the `type` argument of `summary()` (see
-`?lava::summary.estimate`). Here we use the HC3-type adjustment, which inflates
-the influence function of each patient according to its leverage and
-approximates the jackknife:
-
-```{r moi-hc3}
-summary(fit_moi, type = "hc3")$estimate$coefmat
-```
-
 # `rbmi`
 
 `rbmi` needs a data set describing the imputation strategy for each missing
@@ -252,7 +241,6 @@ comparison <- data.frame(
   moi = coef(est_moi),
   rbmi = p$est,
   se.moi = sqrt(diag(vcov(est_moi))),
-  se.moi.hc3 = summary(est_moi, type = "hc3")$coefmat[, "Std.Err"],
   se.rbmi = p$se
 )
 rownames(comparison) <- NULL
@@ -274,9 +262,8 @@ differences between the two analyses are:
 
 * **Standard errors.** `rbmi` uses the jackknife, which refits the MMRM once
   per patient, while `moi()` uses the influence function of a single fit. The
-  jackknife standard errors are slightly larger than the unadjusted standard
-  errors of `moi()`; the HC3 adjustment brings them close to the jackknife, in
-  particular for the treatment difference.
+  jackknife standard errors are slightly larger than the standard errors of
+  `moi()` in this example.
 * **Estimation of the imputation model.** The influence function of `moi()` is
   derived from the likelihood score, so `moi()` requires ML. With REML the
   empirical mean of the influence function is not zero, which is flagged by
