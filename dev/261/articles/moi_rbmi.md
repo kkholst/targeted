@@ -72,12 +72,6 @@ discontinuation, so the data are first expanded to all patient and visit
 combinations with
 [`lava::complete_visits()`](https://kkholst.github.io/lava/reference/complete_visits.html).
 
-One patient (3618) has an intermittent missing value at visit 5 that is
-not related to an ICE, which `rbmi` would impute under missing at
-random. To ease the comparison of the imputation methods, this patient
-is removed, such that all missing outcomes occur after discontinuation
-(monotone missingness).
-
 ``` r
 
 library("rbmi")
@@ -90,13 +84,12 @@ dat <- complete_visits(data = antidepressant_data,
                        time = "VISIT",
                        response = "CHANGE")
 dat <- as.data.frame(dat)
-dat <- droplevels(dat[dat$PATIENT != "3618", ])
 dat <- dat[order(dat$PATIENT, dat$VISIT), ]
 
 dim(dat)
 ```
 
-    [1] 684  11
+    [1] 688  11
 
 ``` r
 
@@ -107,7 +100,7 @@ with(dat, table(VISIT, THERAPY, missing = is.na(CHANGE)))[, , "TRUE"]
          THERAPY
     VISIT DRUG PLACEBO
         4    0       0
-        5    6       7
+        5    7       7
         6   11      12
         7   20      23
 
@@ -150,39 +143,31 @@ fit_moi$estimate
 ```
 
                               Estimate Std.Err    2.5%  97.5%   P-value
-    E[ỹ(PLACEBO)]               -4.821  0.7344 -6.2603 -3.381 5.227e-11
-    E[ỹ(DRUG)]                  -7.300  0.7659 -8.8008 -5.798 1.567e-21
-    [E[ỹ(PLACEBO)]] - [E[....    2.479  0.9728  0.5721  4.385 1.083e-02
+    E[ỹ(PLACEBO)]               -4.815  0.7354 -6.2560 -3.373 5.857e-11
+    E[ỹ(DRUG)]                  -7.195  0.7620 -8.6888 -5.702 3.626e-21
+    [E[ỹ(PLACEBO)]] - [E[....    2.381  0.9699  0.4796  4.282 1.411e-02
 
 The first two rows are the means in the `PLACEBO` and `DRUG` arm at
 visit 7, and the last row is their difference `PLACEBO` minus `DRUG`.
 
-The standard errors above are based on the empirical variance of the
-influence function. `lava` provides small sample adjustments through the
-`type` argument of [`summary()`](https://rdrr.io/r/base/summary.html)
-(see
-[`?lava::summary.estimate`](https://kkholst.github.io/lava/reference/summary.estimate.html)).
-Here we use the HC3-type adjustment, which inflates the influence
-function of each patient according to its leverage and approximates the
-jackknife:
-
-``` r
-
-summary(fit_moi, type = "hc3")$coefmat
-```
-
-    NULL
-
 ## `rbmi`
 
 `rbmi` needs a data set describing the imputation strategy for each
-missing visit outcome.
+missing visit outcome. The intercurrent event (ICE) is the
+discontinuation, i.e., the first missing visit of a patient whose
+outcomes are missing at all later visits. One patient (3618) has an
+intermittent missing value at visit 5 that is followed by observed
+outcomes. This is not an ICE, so the patient is not included in the data
+set, and `rbmi` imputes the missing value under missing at random (MAR).
 
 ``` r
 
 dat_ice <- do.call(rbind, lapply(split(dat, dat$PATIENT), function(x) {
-  first <- which(is.na(x$CHANGE))
-  if (length(first) > 0) x[first[1], c("PATIENT", "VISIT")]
+  missing <- which(is.na(x$CHANGE))
+  ## discontinuation: all outcomes from the first missing visit are missing
+  if (length(missing) > 0 && all(is.na(x$CHANGE[missing[1]:nrow(x)]))) {
+    x[missing[1], c("PATIENT", "VISIT")]
+  }
 }))
 dat_ice$strategy <- "CR" # copy-reference
 nrow(dat_ice)
@@ -230,9 +215,9 @@ pool_obj[grepl("_7$", pool_obj$parameter), 1:5]
 ```
 
        parameter       est        se        lci       uci
-    10     trt_7  2.478729 0.9923508  0.5337573  4.423701
-    11 lsm_ref_7 -7.299621 0.7696581 -8.8081229 -5.791119
-    12 lsm_alt_7 -4.820892 0.7624589 -6.3152837 -3.326500
+    10     trt_7  2.380572 0.9885086  0.4431305  4.318013
+    11 lsm_ref_7 -7.195356 0.7657476 -8.6961943 -5.694519
+    12 lsm_alt_7 -4.814785 0.7626294 -6.3095109 -3.320059
 
 The ANCOVA uses the first level of `THERAPY` as reference, so
 `lsm_ref_7` and `lsm_alt_7` are the means in the `DRUG` and `PLACEBO`
@@ -251,7 +236,6 @@ comparison <- data.frame(
   moi = coef(est_moi),
   rbmi = p$est,
   se.moi = sqrt(diag(vcov(est_moi))),
-  se.moi.hc3 = summary(est_moi, type = "hc3")$coefmat[, "Std.Err"],
   se.rbmi = p$se
 )
 rownames(comparison) <- NULL
@@ -259,10 +243,10 @@ comparison[, -1] <- round(comparison[, -1], 3)
 comparison
 ```
 
-           parameter    moi   rbmi se.moi se.moi.hc3 se.rbmi
-    1  E[Y(PLACEBO)] -4.821 -4.821  0.734      0.750   0.762
-    2     E[Y(DRUG)] -7.300 -7.300  0.766      0.782   0.770
-    3 PLACEBO - DRUG  2.479  2.479  0.973      0.994   0.992
+           parameter    moi   rbmi se.moi se.rbmi
+    1  E[Y(PLACEBO)] -4.815 -4.815  0.735   0.763
+    2     E[Y(DRUG)] -7.195 -7.195  0.762   0.766
+    3 PLACEBO - DRUG  2.381  2.381  0.970   0.989
 
 ``` r
 
@@ -270,7 +254,7 @@ c(moi = time_moi[["elapsed"]], rbmi = time_rbmi[["elapsed"]])
 ```
 
        moi   rbmi
-     0.889 13.859 
+     1.112 21.636 
 
 The point estimates of [`moi()`](../reference/moi.md) and `rbmi`
 coincide. This is expected: both analyze the same imputed outcomes with
@@ -285,20 +269,20 @@ tightened tolerance. The differences between the two analyses are:
 - **Standard errors.** `rbmi` uses the jackknife, which refits the MMRM
   once per patient, while [`moi()`](../reference/moi.md) uses the
   influence function of a single fit. The jackknife standard errors are
-  slightly larger than the unadjusted standard errors of
-  [`moi()`](../reference/moi.md); the HC3 adjustment brings them close
-  to the jackknife, in particular for the treatment difference.
+  slightly larger than the standard errors of
+  [`moi()`](../reference/moi.md) in this example.
 - **Estimation of the imputation model.** The influence function of
   [`moi()`](../reference/moi.md) is derived from the likelihood score,
   so [`moi()`](../reference/moi.md) requires ML. With REML the empirical
   mean of the influence function is not zero, which is flagged by
   `lava`.
 - **Imputation strategy.** `rbmi` applies copy reference only after the
-  ICE and imputes intermittent missing values under MAR, whereas
-  [`moi()`](../reference/moi.md) imputes every missing outcome at the
-  target visit with the reference model. With the monotone missingness
-  of this data set the two strategies coincide.
-- **Computation time.** With the jackknife `rbmi` fits the MMRM 172
+  ICE and imputes intermittent missing values under MAR (patient 3618 at
+  visit 5), whereas [`moi()`](../reference/moi.md) imputes every missing
+  outcome at the target visit with the reference model. At the target
+  visit (visit 7) all missing outcomes are discontinuations, so the two
+  strategies coincide.
+- **Computation time.** With the jackknife `rbmi` fits the MMRM 173
   times, [`moi()`](../reference/moi.md) once. Most of the computation
   time of [`moi()`](../reference/moi.md) is not spent on fitting the
   MMRM, but on numerical derivatives of the conditional mean predictions
@@ -363,7 +347,7 @@ sessionInfo()
     [10] splines_4.6.2       yaml_2.3.12         fastmap_1.2.0
     [13] lattice_0.23-1      R6_2.6.1            generics_0.1.4
     [16] knitr_1.52          rbibutils_2.4.1     backports_1.5.1
-    [19] checkmate_2.3.4     TMB_1.9.25          rlang_1.3.0
+    [19] checkmate_2.3.4     TMB_1.9.27          rlang_1.3.0
     [22] stringi_1.8.9       xfun_0.63           otel_0.3.0
     [25] cli_3.6.6           magrittr_2.0.5      Rdpack_2.6.6
     [28] digest_0.6.39       grid_4.6.2          lifecycle_1.0.5

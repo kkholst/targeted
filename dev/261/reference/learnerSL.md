@@ -252,21 +252,21 @@ lrs <- list(
 sl <- learnerSL$new(estimate.args = list(learners = lrs, nfolds = 2))
 sl$formula # formula of the first base learner
 #> y ~ 1
-#> <environment: 0x56f9c7d8e590>
+#> <environment: 0x55f4cee32a78>
 
 # update the response variable of the super learner and all base learners
 sl$update("z")
 sl$formula
 #> z ~ 1
-#> <environment: 0x56f9c7d8e590>
+#> <environment: 0x55f4cee32a78>
 lapply(sl$learners, \(lr) lr$formula)
 #> $mean
 #> z ~ 1
-#> <environment: 0x56f9c7d8e590>
+#> <environment: 0x55f4cee32a78>
 #> 
 #> $glm
 #> z ~ x1 + x2
-#> <environment: 0x56f9c7d8e590>
+#> <environment: 0x55f4cee32a78>
 #> 
 
 sl$estimate(d)
