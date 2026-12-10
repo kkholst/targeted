@@ -9,8 +9,10 @@
 #' @inherit learner_glm title return
 #' @inheritParams learner_glm formula info learner.args
 #' @inheritParams mmrm::mmrm
-#' @param time (integer) Visit number to predict at. Defaults to `NULL`, in
-#'   which case predictions are made at the last visit.
+#' @details The visit to predict at is not part of the model specification. It
+#'   is given to the prediction method as `time` (the position of the visit in
+#'   `levels()` of the visit variable), and defaults to the last visit, see
+#'   `predict.estimate.mmrm` of the lava package.
 #' @export
 #' @examples
 #' lr <- learner_mmrm(FEV1 ~ ARMCD * AVISIT + us(AVISIT | USUBJID))
@@ -25,7 +27,6 @@ learner_mmrm <- function(formula,
                          contrasts = NULL,
                          reml = FALSE,
                          control = mmrm::mmrm_control(),
-                         time = NULL,
                          info = "mmrm::mmrm",
                          learner.args = NULL) {
   if (!requireNamespace("mmrm", quietly = TRUE)) {
@@ -37,7 +38,6 @@ learner_mmrm <- function(formula,
                                contrasts = contrasts,
                                reml = reml),
                           control)
-  args$predict.args <- list(time = time)
 
   args$estimate <- function(formula, data, ...) {
     dots <- list(...)
@@ -54,8 +54,9 @@ learner_mmrm <- function(formula,
     ## `p` must remain an explicit formal and be forwarded explicitly (not be
     ## absorbed by the ellipsis): lava::expectation() requires `p` among the
     ## arguments of the prediction function (lava:::checkarg) when the fit is
-    ## used as an imputation model. `time` (default NULL) and `data` (alias of
-    ## `newdata`, resolved by lava::resolve_newdata) are forwarded via `...`.
+    ## used as an imputation model. `time` (the visit to predict at) and `data`
+    ## (alias of `newdata`, resolved by lava::resolve_newdata) are forwarded
+    ## via `...`.
     args <- c(list(object, newdata = newdata, p = p), list(...))
     do.call(stats::predict, args)
   }

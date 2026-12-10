@@ -86,25 +86,21 @@ test_mmrm_fit <- function() {
     check.attributes = FALSE
   )
 
-  ## predictions at time 2 provided to the learner constructor
-  set.seed(1)
-  l2 <- learner_mmrm(formula = y ~ -1 + num + a : num + us(num | id),
-                     control = list(optimizer = "nlminb",
-                                    optimizer_control = list(eval.max = 2000,
-                                                             iter.max = 2000,
-                                                             abs.tol = 1e-13)),
-                     time = 2)
-
-  l2$estimate(data = d)
-  expect_equal(
-    pred,
-    predict(object = l2, newdata = newdata)
+  ## the visit to predict at is not part of the model specification
+  expect_error(
+    learner_mmrm(formula = y ~ -1 + num + a : num + us(num | id), time = 2),
+    pattern = "unused argument"
   )
 
-  ## `time` of the predict method precedes `time` of the constructor
+  ## `time` indexes the levels of the visit variable, and defaults to the last
+  ## visit
   expect_equal(
-    predict(object = l, newdata = newdata), # default to time 3
-    predict(object = l2, newdata = newdata, time = 3)
+    predict(object = l, newdata = newdata),
+    predict(object = l, newdata = newdata, time = 3)
+  )
+  expect_error(
+    predict(object = l, newdata = newdata, time = 4),
+    pattern = "time"
   )
 
   ## optional parameter vector is forwarded to the prediction method
