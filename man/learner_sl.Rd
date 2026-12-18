@@ -36,7 +36,7 @@ learner. Expects two arguments; vector of response variable and prediction
 from a base learner (see \code{targeted:::mse} for additional details).}
 
 \item{learner.args}{(list) Additional arguments to
-\link[=learner]{learner$new()}.}
+\link[=learnerSL]{learnerSL$new()}}
 
 \item{...}{Additional arguments to \link{superlearner}}
 }
@@ -44,8 +44,7 @@ from a base learner (see \code{targeted:::mse} for additional details).}
 \link{learnerSL} object.
 }
 \description{
-Constructs a \link{learnerSL} object for fitting a
-\link{superlearner}.
+Constructs a \link{learnerSL} object for fitting a \link{superlearner}.
 }
 \examples{
 sim1 <- function(n = 5e2) {

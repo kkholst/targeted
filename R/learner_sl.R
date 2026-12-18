@@ -255,12 +255,13 @@ learnerSL <- R6::R6Class("learner_sl", # nolint
   )
 )
 
-#' @description Constructs a [learnerSL] object for fitting a
-#' [superlearner].
+#' @description Constructs a [learnerSL] object for fitting a [superlearner].
 #' @export
 #' @inherit learner_glm
 #' @inheritParams superlearner
 #' @seealso [learnerSL], [cv.learner_sl]
+#' @param learner.args (list) Additional arguments to
+#'   [learnerSL$new()][learnerSL]
 #' @param ... Additional arguments to [superlearner]
 #' @return [learnerSL] object.
 #' @examples
