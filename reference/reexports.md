@@ -5,11 +5,11 @@ to see their documentation.
 
 - lava:
 
-  [`estimate()`](https://kkholst.github.io/lava/reference/estimate.default.html),
-  [`IC()`](https://kkholst.github.io/lava/reference/IC.default.html),
-  [`parameter()`](https://kkholst.github.io/lava/reference/internal.html),
-  [`score()`](https://kkholst.github.io/lava/reference/score.html),
-  [`sim()`](https://kkholst.github.io/lava/reference/sim.default.html)
+  [`estimate()`](https://rdrr.io/pkg/lava/man/estimate.default.html),
+  [`IC()`](https://rdrr.io/pkg/lava/man/IC.default.html),
+  [`parameter()`](https://rdrr.io/pkg/lava/man/internal.html),
+  [`score()`](https://rdrr.io/pkg/lava/man/score.html),
+  [`sim()`](https://rdrr.io/pkg/lava/man/sim.default.html)
 
 - survival:
 

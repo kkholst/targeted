@@ -115,7 +115,7 @@ the /nuisance parameter/ (odds product) to be of the form
 The covariates are by default assumed to be independent and standard
 normal X, Z\sim\mathcal{N}(0,1), but their distribution can easily be
 altered using the
-[`lava::distribution`](https://kkholst.github.io/lava/reference/sim.lvm.html)
+[`lava::distribution`](https://rdrr.io/pkg/lava/man/sim.lvm.html)
 method.
 
 The `binomial.rr` function
@@ -343,7 +343,7 @@ riskreg(y~a, nuisance=~x+z, data=d2, type="rd")
 ```
 
                 Estimate Std.Err   2.5% 97.5% P-value
-    (Intercept)     1.01 0.02063 0.9699 1.051       0
+    (Intercept)    1.018 0.02085 0.9768 1.059       0
 
 ### Influence-function
 
@@ -401,7 +401,7 @@ sessionInfo()
     loaded via a namespace (and not attached):
      [1] cli_3.6.6           knitr_1.52          rlang_1.3.0
      [4] xfun_0.63           otel_0.3.0          jsonlite_2.0.0
-     [7] future.apply_1.21.0 listenv_1.1.0       lava_1.11.9000
+     [7] future.apply_1.21.0 listenv_1.2.0       lava_1.11.9000
     [10] htmltools_0.5.9     rmarkdown_2.32      grid_4.6.2
     [13] evaluate_1.0.5      fastmap_1.2.0       yaml_2.3.12
     [16] compiler_4.6.2      codetools_0.2-20    Rcpp_1.1.2

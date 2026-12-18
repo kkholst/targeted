@@ -9,7 +9,7 @@ components:
 - estimate:
 
   An `estimate` object with the target parameter estimates (see
-  [`estimate.default`](https://kkholst.github.io/lava/reference/estimate.default.html))
+  [`estimate.default`](https://rdrr.io/pkg/lava/man/estimate.default.html))
 
 - opt:
 

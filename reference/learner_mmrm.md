@@ -4,7 +4,7 @@ Constructs a [learner](learner.md) class object for fitting mixed models
 for repeated measures (MMRM) with
 [mmrm::mmrm](https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html).
 The fitted model is returned as a
-[lava::estimate](https://kkholst.github.io/lava/reference/estimate.default.html)
+[lava::estimate](https://rdrr.io/pkg/lava/man/estimate.default.html)
 object (with `sigma = TRUE`), such that both the mean parameters and the
 (transformed) covariance parameters are available with their influence
 functions. Predictions are conditional means at a single visit, where

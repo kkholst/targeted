@@ -54,7 +54,7 @@ learner_sl(
 
 - learner.args:
 
-  (list) Additional arguments to [learner\$new()](learner.md).
+  (list) Additional arguments to [learnerSL\$new()](learnerSL.md)
 
 - ...:
 
@@ -103,7 +103,7 @@ print(s)
 #> 
 #> Estimate arguments: nfolds=10, meta.learner=<function>, model.score=<function> 
 #> Predict arguments:   
-#> Formula: y ~ 1 <environment: 0x567a7fd648a8> 
+#> Formula: y ~ 1 <environment: 0x5627c42f76a0> 
 #> ─────────────────────────────────────
 #>          score    weight
 #> mean 5.2979078 0.0313786
