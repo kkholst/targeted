@@ -126,10 +126,10 @@ Estimate arguments: nfolds=5, meta.learner=&lt;function&gt;, model.score=&lt;fun
 Predict arguments:
 Formula: y ~ age * bili
 ─────────────────────────────────────
-          score     weight
-glm1 0.09762220 0.47967156
-glm2 0.10696146 0.09810526
-gam  0.09818649 0.42222318</code></pre>
+          score    weight
+glm1 0.09923052 0.1765351
+glm2 0.10762919 0.0688064
+gam  0.09635314 0.7546585</code></pre>
 </div>
 </div>
 <p>Most constructors have additional arguments that impact the resulting model fit, ranging from the specification of a link function for generalized linear models to hyper hyperparameters of machine learning models. Arguments naturally vary between the constructors and are documented for each function (e.g. <code><a href="../reference/learner_gam.html">?learner_gam</a></code>). The implemented constructors only provide arguments for the most relevant parameters of the underlying fit function (<code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam</a></code> in case of <code>learner_gam</code>). As described in the documentation, the ellipsis argument (<code>...</code>) can be used to pass additional arguments to the fit function. However, in most situations this is rarely required.</p>
@@ -239,8 +239,8 @@ Formula: y ~ age + sex + bili </code></pre>
         list(params = xgb_params)), )
     return(res)
 }
-&lt;bytecode: 0x5564790e1138&gt;
-&lt;environment: 0x5564739454f0&gt;</code></pre>
+&lt;bytecode: 0x55cc4a4c89d0&gt;
+&lt;environment: 0x55cc4fa52218&gt;</code></pre>
 </div>
 </div>
 <p>Rare situations may arise where one wants to update the formula argument. This supported and implemented via the <code>update</code> method</p>
@@ -289,9 +289,9 @@ Formula: y ~ age + sex + bili </code></pre>
 
 5-fold cross-validation with 2 repetitions
 
-           mse       mae
-glm 0.10693136 0.2123703
-gam 0.09923713 0.1881638</code></pre>
+          mse       mae
+glm 0.1084603 0.2134560
+gam 0.0986145 0.1880305</code></pre>
 </div>
 </div>
 </section><section class="level2"><h3 id="prediction-filter">Prediction filter<a class="anchor" aria-label="anchor" href="#prediction-filter"></a>
@@ -445,9 +445,9 @@ Estimate arguments: learners=&lt;list&gt;, nfolds=2
 Predict arguments:
 Formula: NULL
 ─────────────────────────────────────
-        score weight
-glm 0.1068158      1
-gam 0.1099017      0</code></pre>
+        score    weight
+glm 0.1065608 0.8981812
+gam 0.1068798 0.1018188</code></pre>
 </div>
 </div>
 <p>In this case, all arguments provided to <code>lr$estimate</code> are joined together with the specified <code>estimate.args</code> and passed on to the defined estimate function (i.e. <code>superlearner</code>).</p>
@@ -490,7 +490,7 @@ gam 0.1099017      0</code></pre>
 <div class="cell-output cell-output-stdout">
 <pre><code>function (object, ...)
 object
-&lt;bytecode: 0x5564783420e0&gt;
+&lt;bytecode: 0x55cc4fdef4c0&gt;
 &lt;environment: namespace:targeted&gt;</code></pre>
 </div>
 </div>
