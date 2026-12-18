@@ -1,4 +1,4 @@
-# development version
+# targeted 1.0
 
 - `cate`: new `auxiliary.model` argument supports missing outcomes under MAR
    conditional on baseline and fully observed post-randomization variables. The
@@ -13,6 +13,10 @@
   `learnerSL$new()` has the same arguments as `learner$new()`, where the base
   learners are provided via `estimate.args$learners`. `learner_sl` now returns
   a `learnerSL` object.
+- `learner_mmrm` wrapper for mixed models for repeated measures via the `mmrm`
+  package
+- new `moi` vignette
+
 
 Bug fixes:
 
