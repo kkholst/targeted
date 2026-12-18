@@ -63,6 +63,7 @@ Suggests:
     quarto,
     randomForestSRC,
     ranger,
+    rbmi,
     riskRegression,
     scatterplot3d,
     tinytest,

@@ -5,28 +5,111 @@
         if (isTRUE(l10n_info()[["UTF-8"]])) "\u1ef9" else "tildeY"
 }
 
+## Derives:
+##  - id
+##  - visit
+## Returns
+##  - outcome data (one row per id at `visit`)
+##  - imputation data (long data)
+.moi_mmrm_setup <- function(data, id, imputation.model, visit = NULL) {
+  if (!requireNamespace("mmrm", quietly = TRUE)) {
+    stop("mmrm library required")
+  }
+  cs <- mmrm::as.cov_struct(imputation.model$formula)
+  subject.var <- cs$subject
+  visit.var <- cs$visits
+  if (length(visit.var) != 1L) {
+    stop(sprintf(
+      paste0("'imputation.model' must have exactly one visit variable, ",
+             "got: %s"), paste(visit.var, collapse = ", ")))
+  }
+  for (v in c(subject.var, visit.var)) {
+    if (!(v %in% names(data))) {
+      stop(sprintf(
+        "variable '%s' of the 'imputation.model' is missing in 'data'", v))
+    }
+  }
+  if (!is.factor(data[[visit.var]])) {
+    stop(sprintf("visit variable '%s' must be a factor", visit.var))
+  }
+
+  ## derive ids from mmrm model when not supplied
+  subject <- as.character(data[[subject.var]])
+  if (is.null(id)) {
+    id <- subject
+  } else if (!identical(as.character(id), subject)) {
+    stop(sprintf(
+      paste0("'id' must be identical to the subject variable '%s' of the ",
+             "'imputation.model'"), subject.var))
+  }
+
+  ## `visit` is a level of the visit variable (and not its position), and
+  ## defaults to the last visit
+  visits <- levels(data[[visit.var]])
+  if (is.null(visit)) {
+    visit <- visits[length(visits)]
+    message(sprintf(
+      "'visit' not specified: using the last visit ('%s') of '%s'",
+      visit, visit.var))
+  }
+  if (length(visit) != 1L || !(as.character(visit) %in% visits)) {
+    stop(sprintf("'visit' must be a single level of '%s': %s",
+                 visit.var, paste(visits, collapse = ", ")))
+  }
+  visit <- as.character(visit)
+
+  rows <- which(as.character(data[[visit.var]]) == visit)
+  if (length(rows) == 0L) {
+    stop(sprintf("no observations at visit '%s' in 'data'", visit))
+  }
+  outcome <- data[rows, , drop = FALSE]
+  if (anyDuplicated(id[rows]) > 0) {
+    stop(sprintf(
+      "'data' must contain a single row per subject at visit '%s'", visit))
+  }
+
+  list(data = outcome,
+       id = id[rows],
+       imputation.data = data,
+       visit = visit,
+       subject.var = subject.var,
+       visit.var = visit.var)
+}
+
 ## Fit the imputation model and build the model-agnostic context used by both
 ## the sub-target estimator (moi_missing) and the direct one-step estimator
 ## (moi_direct).
 ##
-## Responsible for: validating the imputation.model, cloning it (so the
-## caller's object is never fitted in place), evaluating/validating the
-## imputation.subset expression, merging any user-supplied weights with the
-## subset indicator, fitting the model, and exposing the seam needed to call
+## Responsible for: validating the imputation.model, cloning it,
+## evaluating/validating the imputation.subset expression,
+## restricting the model to `imputation.subset`,
+## fitting the model, and exposing the seam needed to call
 ## lava::expectation() on the imputation parameter:
-##   - model : the fitted (cloned) learner
-##   - object: estimate(fit, id = id), the influence-function carrier
+##   - model : the fitted learner
+##   - object: the influence-function carrier (an `estimate` object)
 ##   - f     : the prediction function passed to lava::expectation()
 ##   - data  : the data.frame predictions are evaluated on
-##   - pred  : point predictions U(.;theta.hat) on every row of `data`
+##   - pred  : point predictions U(.;theta.hat) aligned with the rows of the
+##             outcome frame (i.e. with `id`)
 ##
-## Currently supports learner_glm imputation models; the mmrm branch will slot
-## in here without changing the downstream estimators.
+## `imputation.data` is the data the model is fitted on and predicts from. It
+## differs from `data` for longitudinal (mmrm) imputation models, where it is
+## the long format data while `data` is the subject-level outcome frame at
+## `visit`. `imputation.subset` is always evaluated on `imputation.data`.
+##
+## Supports learner_glm and learner_mmrm imputation models.
 .moi_imputation <- function(data, id, imputation.model,
-                            imputation.subset = NULL) {
+                            imputation.subset = NULL,
+                            imputation.data = NULL,
+                            visit = NULL) {
   ## Input checks
-  if (!inherits(imputation.model, "learner_glm")) {
-    stop("imputation.model must be of inherited class 'learner_glm'")
+  mmrm.imputation <- inherits(imputation.model, "learner_mmrm")
+  if (!mmrm.imputation && !inherits(imputation.model, "learner_glm")) {
+    stop(paste0("imputation.model must be of inherited class 'learner_glm' ",
+                "or 'learner_mmrm'"))
+  }
+  if (is.null(imputation.data)) {
+    imputation.data <- data
   }
   ## Clone updated imputation.model
   imputation.model <- imputation.model$clone()
@@ -35,29 +118,76 @@
   if (!is.null(imputation.subset)) {
     tryCatch({
       model_rows <- eval(parse(text = imputation.subset),
-                         envir = data, enclos = parent.frame())
+                         envir = imputation.data, enclos = parent.frame())
     }, error = function(e) {
       stop(sprintf("Error evaluating 'imputation.subset' expression: %s",
                    e$message))
     })
   } else {
-    model_rows <- rep(TRUE, times = nrow(data))
+    model_rows <- rep(TRUE, times = nrow(imputation.data))
   }
   ## Validate imputation.subset result
   if (!is.logical(model_rows)) {
     stop("'imputation.subset' expression must evaluate to a logical vector")
   }
-  if (length(model_rows) != nrow(data)) {
+  if (length(model_rows) != nrow(imputation.data)) {
     stop(
       sprintf(
         "'imputation.subset' expression length (%d) does not match data rows (%d)", # nolint
-        length(model_rows), nrow(data)))
+        length(model_rows), nrow(imputation.data)))
   }
   if (any(is.na(model_rows))) {
     stop("'imputation.subset' expression cannot produce NA values")
   }
   if (!any(model_rows)) {
     stop("'imputation.subset' expression excludes all rows (no TRUE values)")
+  }
+
+  if (mmrm.imputation) {
+    fit.data <- imputation.data[model_rows, , drop = FALSE]
+    imputation.model$estimate(data = fit.data)
+    fit <- imputation.model$fit
+
+    ## The `time` argument of predict.estimate.mmrm is the position of the
+    ## visit in the levels of the visit variable *of the fitted model*, which
+    ## are not necessarily the levels of `imputation.data` (the subset may have
+    ## dropped visits, see also the `drop_visit_levels` argument of
+    ## mmrm::mmrm_control). Resolve the label against the fitted model.
+    fp <- fit$fit$formula_parts
+    fitted.visits <- levels(
+      mmrm::component(fit$fit, "full_frame")[[fp$visit_var]]
+    )
+    time <- match(as.character(visit), fitted.visits)
+    if (is.na(time)) {
+      stop(sprintf(
+        paste0("visit '%s' is not present in the fitted imputation model; ",
+               "the model was fitted on the visits: %s. Check ",
+               "'imputation.subset' and the 'drop_visit_levels' argument of ",
+               "mmrm::mmrm_control."),
+        visit, paste(fitted.visits, collapse = ", ")))
+    }
+
+    pred <- imputation.model$predict(newdata = imputation.data, time = time)
+    pos <- match(as.character(id), names(pred))
+    if (anyNA(pos)) {
+      stop(sprintf(
+        paste0("the imputation model did not produce predictions for %d ",
+               "subject(s) of the outcome frame"), sum(is.na(pos))))
+    }
+
+    f <- local({
+      visit.time <- time
+      function(object, data, p = coef(object), ...) {
+        predict(object, data = data, p = p, time = visit.time, ...)
+      }
+    })
+    return(list(
+      model = imputation.model,
+      object = fit,
+      f = f,
+      data = imputation.data,
+      pred = pred[pos]
+    ))
   }
 
   extract_weights <- function(lr) {
@@ -75,7 +205,9 @@
     weights
   }
 
-  ## Combine user-specified weights with subset weights.
+  ## Combine user-specified weights with subset weights. A zero weight excludes
+  ## an observation from the glm fit while keeping it in the influence function
+  ## (as an exact zero), which aligns the influence function with `id`.
   user_weights <- extract_weights(imputation.model)
   if (is.null(user_weights)) {
     weights <- as.numeric(model_rows)
@@ -293,7 +425,10 @@ moi_direct <- function(data,
                        treatment.model,
                        imputation.model,
                        imputation.subset,
+                       imputation.data = NULL,
+                       visit = NULL,
                        nfolds = 1,
+                       rep = 1,
                        silent = FALSE,
                        stratify = FALSE,
                        mc.cores = NULL,
@@ -303,7 +438,9 @@ moi_direct <- function(data,
       data = data,
       id = id,
       imputation.model = imputation.model,
-      imputation.subset = imputation.subset
+      imputation.subset = imputation.subset,
+      imputation.data = imputation.data,
+      visit = visit
     )
   if ("imputed_response" %in% colnames(data)) {
     stop("'imputed_response' column not permitted in data")
@@ -328,6 +465,7 @@ moi_direct <- function(data,
     data = data,
     id = id,
     nfolds = nfolds,
+    rep = rep,
     silent = silent,
     stratify = stratify,
     mc.cores = mc.cores,
@@ -486,6 +624,7 @@ moi_indirect <- function(data,
     missing.model = missing.model
   )
   moi_missing_levels <- moi_missing_est$levels
+  imputation.model <- moi_missing_est$imputation.model
   moi_missing_est <- moi_missing_est$estimate
 
   if (!(identical(missing_levels, outcome_levels) &&
@@ -502,6 +641,7 @@ moi_indirect <- function(data,
   list(
     per_level = per_level,
     levels = missing_levels,
+    imputation.model = imputation.model,
     intermediate = est
   )
 }
@@ -559,21 +699,31 @@ moi_indirect <- function(data,
 #' @param treatment.model formula specifying the binary
 #'   treatment. Only an intercept is allowed on the right-hand side, e.g.
 #'   `a ~ 1`
-#' @param imputation.model formula or learner_glm object (formula =>
-#'   learner_glm). Model \eqn{U(X,A,Z;\theta)} used to impute the missing
-#'   outcomes
+#' @param imputation.model formula, [learner_glm] or [learner_mmrm] object
+#'   (formula => learner_glm). Model \eqn{U(X,A,Z;\theta)} used to impute the
+#'   missing outcomes. A [learner_mmrm] model requires `data` in long format
+#'   and `type = "direct"`, see the `visit` argument
 #' @param imputation.subset character string with an R expression evaluating to
 #'   a logical vector indicating the rows of `data` used to fit the imputation
 #'   model, e.g. `"!is.na(y)"`. The expression is evaluated in the context of
-#'   `data`. When `NULL` (default), all rows are used
+#'   `data`. When `NULL` (default), all rows are used. For a [learner_mmrm]
+#'   imputation model the rows are subset (and not down-weighted), which allows
+#'   for reference based imputation, e.g. `"a == 0"`
 #' @param data data.frame (`data.table` and `tbl_df` objects are coerced to
-#'   `data.frame`)
+#'   `data.frame`). In long format (one row per subject and visit) for a
+#'   [learner_mmrm] imputation model
 #' @param type character specifying the estimator. `"direct"` (default) gives
 #'   the direct one-step imputation estimator, which uses no missingness
 #'   model. `"indirect"` gives the sub-target estimator, which requires
 #'   `missing.model`
 #' @param id (integer or character) optional subject id vector of length
-#'   `nrow(data)`.
+#'   `nrow(data)`. For a [learner_mmrm] imputation model the ids default to the
+#'   subject variable of the model and must otherwise be identical to it
+#' @param visit (character) the visit the target parameter is defined at, given
+#'   as a level of the visit variable of the [learner_mmrm] imputation model.
+#'   Defaults to the last visit. Only the outcome
+#'   frame is restricted to `visit`; the imputation model is still fitted on
+#'   all visits. Not used for other imputation models
 #' @param missing.model formula or learner object (formula => learner_glm(family
 #'   = binomial)); default `NULL`. Model for the probability of the outcome
 #'   being missing, \eqn{P(\Delta = 0 | A = a)}. Required when
@@ -589,8 +739,14 @@ moi_indirect <- function(data,
 #'   \eqn{E[\tilde{Y}| A = a]} without the imputation parameter
 #'   influence function correction for the direct
 #'   estimator
+#' @param rep number of replications of the cross-fitting procedure (see
+#'   [cate]), averaging the estimates and influence functions of the
+#'   replications. Only used for the cross-fitted outcome model, i.e., requires
+#'   `nfolds > 1`, and only supported with `type = "direct"`
 #' @inheritParams cate
-#' @return moi.targeted object
+#' @return moi.targeted object. The list element `imputation.model` holds the
+#'   fitted imputation model (a [learner] object), which can be inspected for
+#'   diagnostics such as the convergence code of [mmrm::mmrm].
 #' @author Andreas Nordland
 #' @references Nordland, A., Holst, K. K., Redek, D., Pipper, C. B. & Iversen,
 #'   A. T. (2026) One-step Outcome Imputation: An Alternative to Multiple
@@ -631,9 +787,11 @@ moi <- function(response.model,
                 data,
                 type = c("direct", "indirect"),
                 id = NULL,
+                visit = NULL,
                 imputation.augmentation.model = NULL,
                 missing.model = NULL,
                 nfolds = 1,
+                rep = 1,
                 silent = FALSE,
                 stratify = FALSE,
                 mc.cores = NULL,
@@ -644,17 +802,9 @@ moi <- function(response.model,
 
   type <- match.arg(type)
   indirect <- identical(type, "indirect")
-
-  if (is.null(id)) {
-    id <- seq_len(nrow(data))
-  }
-  if (!is.null(id)) {
-    if (!is.vector(id)) {
-      rlang::abort("subject ids must be a vector")
-    }
-    if (length(id) != n) {
-      rlang::abort("subject ids must be a vector of length `nrow(data)`")
-    }
+  if (indirect && rep > 1) {
+    ## the folds of the first cate() call are reused in the subsequent calls
+    stop("'rep' > 1 is only supported with type = 'direct'")
   }
 
   if (inherits(data, c("data.table", "tbl_df"))) {
@@ -717,6 +867,43 @@ moi <- function(response.model,
   rm(trm)
   treatment.model <- learner_glm(treatment.model, family = binomial())
 
+  ## mmrm imputation model: `data` is in long format, and the
+  ## target is defined at a single `visit`.
+  mmrm.imputation <- inherits(imputation.model, "learner_mmrm")
+  if (!mmrm.imputation && !is.null(visit)) {
+    stop("'visit' is only used with a 'learner_mmrm' imputation.model")
+  }
+  imputation.data <- NULL
+  if (mmrm.imputation) {
+    if (indirect) {
+      stop(sprintf(
+        paste0("'learner_mmrm' imputation models are only supported with ",
+               "type = 'direct', not type = '%s'."), type))
+    }
+    setup <- .moi_mmrm_setup(data = data, id = id,
+                             imputation.model = imputation.model,
+                             visit = visit)
+    ## long format imputation data
+    imputation.data <- setup$imputation.data
+    ## response/outcome data at `visit`
+    data <- setup$data
+    ## id for the response/outcome data
+    id <- setup$id
+    ## visit labe
+    visit <- setup$visit
+    n <- nrow(data)
+  }
+
+  if (is.null(id)) {
+    id <- seq_len(nrow(data))
+  }
+  if (!is.vector(id)) {
+    rlang::abort("subject ids must be a vector")
+  }
+  if (length(id) != n) {
+    rlang::abort("subject ids must be a vector of length `nrow(data)`")
+  }
+
   ## Clone updated models
   response.model <- response.model$clone()
   if (!is.null(missing.model)) {
@@ -739,6 +926,7 @@ moi <- function(response.model,
       data = data,
       id = id,
       nfolds = nfolds,
+      rep = rep,
       silent = silent,
       stratify = stratify,
       mc.cores = mc.cores,
@@ -774,7 +962,10 @@ moi <- function(response.model,
       treatment.model = treatment.model,
       imputation.model = imputation.model,
       imputation.subset = imputation.subset,
+      imputation.data = imputation.data,
+      visit = visit,
       nfolds = nfolds,
+      rep = rep,
       silent = silent,
       stratify = stratify,
       mc.cores = mc.cores,
@@ -812,7 +1003,8 @@ moi <- function(response.model,
   res <- list(
     call = cl,
     estimate = c(per_level, ate),
-    levels = branch$levels
+    levels = branch$levels,
+    imputation.model = branch$imputation.model
   )
   if (isTRUE(return.all)) {
     res$estimate <- merge(per_level, ate, branch$intermediate)
@@ -821,14 +1013,19 @@ moi <- function(response.model,
   return(res)
 }
 
+#' @rdname moi
+#' @param object (moi.targeted) object returned by `moi()`
+#' @param ... additional arguments passed on to [lava::summary.estimate], e.g.,
+#'   `type = "hc3"` for a small-sample adjustment of the standard errors, or
+#'   `level` for the confidence level
 #' @export
 summary.moi.targeted <- function(object, ...) {
   B <- rbind(rep(0, length(coef(object))))
   B[1:2] <- c(1, -1)
   obj <- structure(list(
-    estimate = object$estimate,
+    estimate = summary(object$estimate, ...),
     call = object$call,
-    ate = lava::estimate(object$estimate, B)
+    ate = summary(lava::estimate(object$estimate, B), ...)
   ), class = "summary.moi.targeted")
   return(obj)
 }
