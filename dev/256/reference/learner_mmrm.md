@@ -21,7 +21,6 @@ learner_mmrm(
   contrasts = NULL,
   reml = FALSE,
   control = mmrm::mmrm_control(),
-  time = NULL,
   info = "mmrm::mmrm",
   learner.args = NULL
 )
@@ -70,11 +69,6 @@ learner_mmrm(
   fine-grained fitting specifications list created with
   [`mmrm_control()`](https://openpharma.github.io/mmrm/latest-tag/reference/mmrm_control.html).
 
-- time:
-
-  (integer) Visit number to predict at. Defaults to `NULL`, in which
-  case predictions are made at the last visit.
-
 - info:
 
   (character) Optional information to describe the instantiated
@@ -87,6 +81,14 @@ learner_mmrm(
 ## Value
 
 [learner](learner.md) object.
+
+## Details
+
+The visit to predict at is not part of the model specification. It is
+given to the prediction method as `time` (the position of the visit in
+[`levels()`](https://rdrr.io/r/base/levels.html) of the visit variable),
+and defaults to the last visit, see `predict.estimate.mmrm` of the lava
+package.
 
 ## Examples
 

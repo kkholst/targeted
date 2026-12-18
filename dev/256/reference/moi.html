@@ -27,6 +27,7 @@ efficient one-step estimator
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ate.html">Average Treatment Effect Estimation</a></li>
+    <li><a class="dropdown-item" href="../articles/moi_rbmi.html">One-step imputation with `moi()` compared to `rbmi`</a></li>
     <li><a class="dropdown-item" href="../articles/predictionclass.html">Prediction model class (`learner`)</a></li>
     <li><a class="dropdown-item" href="../articles/riskregression.html">Estimating a relative risk or risk difference with a binary exposure</a></li>
   </ul></li>
@@ -64,15 +65,20 @@ efficient one-step estimator
 <span>  <span class="va">data</span>,</span>
 <span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"direct"</span>, <span class="st">"indirect"</span><span class="op">)</span>,</span>
 <span>  id <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  visit <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  imputation.augmentation.model <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  missing.model <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  nfolds <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  rep <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  silent <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  stratify <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  mc.cores <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  second.order <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  return.all <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'moi.targeted'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -92,21 +98,25 @@ treatment. Only an intercept is allowed on the right-hand side, e.g.
 
 
 <dt id="arg-imputation-model">imputation.model<a class="anchor" aria-label="anchor" href="#arg-imputation-model"></a></dt>
-<dd><p>formula or learner_glm object (formula =&gt;
-learner_glm). Model \(U(X,A,Z;\theta)\) used to impute the missing
-outcomes</p></dd>
+<dd><p>formula, <a href="learner_glm.html">learner_glm</a> or <a href="learner_mmrm.html">learner_mmrm</a> object
+(formula =&gt; learner_glm). Model \(U(X,A,Z;\theta)\) used to impute the
+missing outcomes. A <a href="learner_mmrm.html">learner_mmrm</a> model requires <code>data</code> in long format
+and <code>type = "direct"</code>, see the <code>visit</code> argument</p></dd>
 
 
 <dt id="arg-imputation-subset">imputation.subset<a class="anchor" aria-label="anchor" href="#arg-imputation-subset"></a></dt>
 <dd><p>character string with an R expression evaluating to
 a logical vector indicating the rows of <code>data</code> used to fit the imputation
 model, e.g. <code>"!is.na(y)"</code>. The expression is evaluated in the context of
-<code>data</code>. When <code>NULL</code> (default), all rows are used</p></dd>
+<code>data</code>. When <code>NULL</code> (default), all rows are used. For a <a href="learner_mmrm.html">learner_mmrm</a>
+imputation model the rows are subset (and not down-weighted), which allows
+for reference based imputation, e.g. <code>"a == 0"</code></p></dd>
 
 
 <dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
 <dd><p>data.frame (<code>data.table</code> and <code>tbl_df</code> objects are coerced to
-<code>data.frame</code>)</p></dd>
+<code>data.frame</code>). In long format (one row per subject and visit) for a
+<a href="learner_mmrm.html">learner_mmrm</a> imputation model</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
@@ -118,7 +128,16 @@ model. <code>"indirect"</code> gives the sub-target estimator, which requires
 
 <dt id="arg-id">id<a class="anchor" aria-label="anchor" href="#arg-id"></a></dt>
 <dd><p>(integer or character) optional subject id vector of length
-<code>nrow(data)</code>.</p></dd>
+<code>nrow(data)</code>. For a <a href="learner_mmrm.html">learner_mmrm</a> imputation model the ids default to the
+subject variable of the model and must otherwise be identical to it</p></dd>
+
+
+<dt id="arg-visit">visit<a class="anchor" aria-label="anchor" href="#arg-visit"></a></dt>
+<dd><p>(character) the visit the target parameter is defined at, given
+as a level of the visit variable of the <a href="learner_mmrm.html">learner_mmrm</a> imputation model.
+Defaults to the last visit. Only the outcome
+frame is restricted to <code>visit</code>; the imputation model is still fitted on
+all visits. Not used for other imputation models</p></dd>
 
 
 <dt id="arg-imputation-augmentation-model">imputation.augmentation.model<a class="anchor" aria-label="anchor" href="#arg-imputation-augmentation-model"></a></dt>
@@ -140,6 +159,13 @@ being missing, \(P(\Delta = 0 | A = a)\). Required when
 <dd><p>number of folds (positive integer), or a pre-specified list of
 fold indices where each element is an integer vector of observation indices
 forming a partition of <code>1:nrow(data)</code>.</p></dd>
+
+
+<dt id="arg-rep">rep<a class="anchor" aria-label="anchor" href="#arg-rep"></a></dt>
+<dd><p>number of replications of the cross-fitting procedure (see
+<a href="cate.html">cate</a>), averaging the estimates and influence functions of the
+replications. Only used for the cross-fitted outcome model, i.e., requires
+<code>nfolds &gt; 1</code>, and only supported with <code>type = "direct"</code></p></dd>
 
 
 <dt id="arg-silent">silent<a class="anchor" aria-label="anchor" href="#arg-silent"></a></dt>
@@ -169,10 +195,22 @@ intermediate estimates: \(E[\Delta Y|A=a]\), \(P(\Delta=0|A=a)\) and
 influence function correction for the direct
 estimator</p></dd>
 
+
+<dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
+<dd><p>(moi.targeted) object returned by <code>moi()</code></p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>additional arguments passed on to <a href="https://kkholst.github.io/lava/reference/summary.estimate.html" class="external-link">lava::summary.estimate</a>, e.g.,
+<code>type = "hc3"</code> for a small-sample adjustment of the standard errors, or
+<code>level</code> for the confidence level</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>moi.targeted object</p>
+    <p>moi.targeted object. The list element <code>imputation.model</code> holds the
+fitted imputation model (a <a href="learner.html">learner</a> object), which can be inspected for
+diagnostics such as the convergence code of <a href="https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html" class="external-link">mmrm::mmrm</a>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
