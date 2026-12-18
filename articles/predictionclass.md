@@ -102,9 +102,9 @@ lr_sl
     Formula: y ~ age * bili
     ─────────────────────────────────────
               score     weight
-    glm1 0.09734372 0.32433377
-    glm2 0.10761879 0.03143365
-    gam  0.09598756 0.64423258
+    glm1 0.09888903 0.30949964
+    glm2 0.10763860 0.08918062
+    gam  0.09770273 0.60131974
 
 Most constructors have additional arguments that impact the resulting
 model fit, ranging from the specification of a link function for
@@ -248,8 +248,8 @@ lr_xgboost$summary()$estimate
             list(params = xgb_params)), )
         return(res)
     }
-    <bytecode: 0x5626b6a900a0>
-    <environment: 0x5626b7c53fd0>
+    <bytecode: 0x55b9c11b1398>
+    <environment: 0x55b9beeb8260>
 
 Rare situations may arise where one wants to update the formula
 argument. This supported and implemented via the `update` method
@@ -314,8 +314,8 @@ cv(lrs, data = pbc, rep = 2, nfolds = 5)
     5-fold cross-validation with 2 repetitions
 
               mse       mae
-    glm 0.1065336 0.2120043
-    gam 0.0984120 0.1872920
+    glm 0.1073077 0.2126814
+    gam 0.1001816 0.1891178
 
 ### Prediction filter
 
@@ -525,9 +525,9 @@ lr
     Predict arguments:
     Formula: NULL
     ─────────────────────────────────────
-            score      weight
-    glm 0.1116166 0.990005392
-    gam 0.1119801 0.009994608
+            score weight
+    glm 0.1072416      1
+    gam 0.1119633      0
 
 In this case, all arguments provided to `lr$estimate` are joined
 together with the specified `estimate.args` and passed on to the defined
@@ -579,7 +579,7 @@ targeted:::weights.numeric
 
     function (object, ...)
     object
-    <bytecode: 0x5626b3963fd8>
+    <bytecode: 0x55b9c18ca4f0>
     <environment: namespace:targeted>
 
 To illustrate how to define a custom learner that utilizes special

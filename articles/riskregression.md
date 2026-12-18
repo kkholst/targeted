@@ -115,7 +115,7 @@ the /nuisance parameter/ (odds product) to be of the form
 The covariates are by default assumed to be independent and standard
 normal X, Z\sim\mathcal{N}(0,1), but their distribution can easily be
 altered using the
-[`lava::distribution`](https://rdrr.io/pkg/lava/man/sim.lvm.html)
+[`lava::distribution`](https://kkholst.github.io/lava/reference/sim.lvm.html)
 method.
 
 The `binomial.rr` function
@@ -343,7 +343,7 @@ riskreg(y~a, nuisance=~x+z, data=d2, type="rd")
 ```
 
                 Estimate Std.Err   2.5% 97.5% P-value
-    (Intercept)    1.018 0.02085 0.9768 1.059       0
+    (Intercept)    0.997 0.02084 0.9562 1.038       0
 
 ### Influence-function
 
@@ -361,12 +361,12 @@ head(IC(fit))
 ```
 
       (Intercept)          x
-    1   0.6226459 -0.4585424
-    2   1.2319959  0.7925975
-    3   0.3941326 -0.5798067
-    4  -0.8854891  2.9621437
-    5  -6.9949137 -5.2133649
-    6   0.5853934 -0.7571452
+    1   0.6226459 -0.4585423
+    2   1.2319962  0.7925971
+    3   0.3941325 -0.5798066
+    4  -0.8854887  2.9621434
+    5  -6.9949162 -5.2133624
+    6   0.5853933 -0.7571451
 
 ## SessionInfo
 

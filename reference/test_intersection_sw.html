@@ -29,6 +29,7 @@ non-inferiority margin \(\delta_j\), \(j=1,\ldots,n\). #"><meta property="og:ima
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/ate.html">Average Treatment Effect Estimation</a></li>
+    <li><a class="dropdown-item" href="../articles/moi_rbmi.html">One-step imputation with `moi()` compared to `rbmi`</a></li>
     <li><a class="dropdown-item" href="../articles/predictionclass.html">Prediction model class (`learner`)</a></li>
     <li><a class="dropdown-item" href="../articles/riskregression.html">Estimating a relative risk or risk difference with a binary exposure</a></li>
   </ul></li>
@@ -131,7 +132,7 @@ https://arxiv.org/abs/2511.07096.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><a href="test_zmax_onesided.html">test_zmax_onesided</a> <a href="https://rdrr.io/pkg/lava/man/compare.html" class="external-link">lava::test_wald</a> <a href="https://rdrr.io/pkg/lava/man/closed_testing.html" class="external-link">lava::closed_testing</a></p></div>
+    <div class="dont-index"><p><a href="test_zmax_onesided.html">test_zmax_onesided</a> <a href="https://kkholst.github.io/lava/reference/compare.html" class="external-link">lava::test_wald</a> <a href="https://kkholst.github.io/lava/reference/closed_testing.html" class="external-link">lava::closed_testing</a></p></div>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -163,8 +164,8 @@ https://arxiv.org/abs/2511.07096.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="co"># only on 'lava' &gt;= 1.8.2</span></span></span>
-<span class="r-in"><span><span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lava/man/estimate.default.html" class="external-link">estimate</a></span><span class="op">(</span>coef <span class="op">=</span> <span class="va">thetahat</span>, vcov <span class="op">=</span> <span class="va">S</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"p1"</span>, <span class="st">"p2"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">lava</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lava/man/closed_testing.html" class="external-link">closed_testing</a></span><span class="op">(</span><span class="va">e</span>, <span class="va">test_intersection_sw</span>, noninf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.1</span>, <span class="op">-</span><span class="fl">0.1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span><span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://kkholst.github.io/lava/reference/estimate.default.html" class="external-link">estimate</a></span><span class="op">(</span>coef <span class="op">=</span> <span class="va">thetahat</span>, vcov <span class="op">=</span> <span class="va">S</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"p1"</span>, <span class="st">"p2"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">lava</span><span class="fu">::</span><span class="fu"><a href="https://kkholst.github.io/lava/reference/closed_testing.html" class="external-link">closed_testing</a></span><span class="op">(</span><span class="va">e</span>, <span class="va">test_intersection_sw</span>, noninf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.1</span>, <span class="op">-</span><span class="fl">0.1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>

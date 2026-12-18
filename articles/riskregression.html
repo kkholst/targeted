@@ -37,6 +37,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/ate.html">Average Treatment Effect Estimation</a></li>
+    <li><a class="dropdown-item" href="../articles/moi_rbmi.html">One-step imputation with `moi()` compared to `rbmi`</a></li>
     <li><a class="dropdown-item" href="../articles/predictionclass.html">Prediction model class (`learner`)</a></li>
     <li><a class="dropdown-item" href="../articles/riskregression.html">Estimating a relative risk or risk difference with a binary exposure</a></li>
   </ul>
@@ -136,24 +137,24 @@ E(Y\mid X) = E[ E(Y\mid X,Z) \mid X ] = E[\operatorname{expit}( \mu +
 <p>This automatically imports <a href="https://arxiv.org/abs/1206.3421" class="external-link">lava</a> <a href="https://CRAN.R-project.org/package=lava" class="external-link">(CRAN)</a> which we can use to simulate from the Relative-Risk Odds-Product (RR-OP) model.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">lava</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lava/man/lvm.html" class="external-link">lvm</a></span><span class="op">(</span><span class="va">a</span> <span class="op">~</span> <span class="va">x</span>,</span>
+<code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">lava</span><span class="fu">::</span><span class="fu"><a href="https://kkholst.github.io/lava/reference/lvm.html" class="external-link">lvm</a></span><span class="op">(</span><span class="va">a</span> <span class="op">~</span> <span class="va">x</span>,</span>
 <span>         <span class="va">lp.target</span> <span class="op">~</span> <span class="fl">1</span>,</span>
 <span>         <span class="va">lp.nuisance</span> <span class="op">~</span> <span class="va">x</span><span class="op">+</span><span class="va">z</span><span class="op">)</span></span>
-<span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">lava</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lava/man/binomial.rd.html" class="external-link">binomial.rr</a></span><span class="op">(</span><span class="va">m</span>, response<span class="op">=</span><span class="st">"y"</span>, exposure<span class="op">=</span><span class="st">"a"</span>, target.model<span class="op">=</span><span class="st">"lp.target"</span>, nuisance.model<span class="op">=</span><span class="st">"lp.nuisance"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">lava</span><span class="fu">::</span><span class="fu"><a href="https://kkholst.github.io/lava/reference/binomial.rd.html" class="external-link">binomial.rr</a></span><span class="op">(</span><span class="va">m</span>, response<span class="op">=</span><span class="st">"y"</span>, exposure<span class="op">=</span><span class="st">"a"</span>, target.model<span class="op">=</span><span class="st">"lp.target"</span>, nuisance.model<span class="op">=</span><span class="st">"lp.nuisance"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <p>The <code>lvm</code> call first defines the linear predictor for the exposure to be of the form</p>
 <p><span class="math display">\mathrm{LP}_A := \mu_A + \alpha X</span></p>
 <p>and the linear predictors for the /target parameter/ (relative risk) and the /nuisance parameter/ (odds product) to be of the form</p>
 <p><span class="math display">\mathrm{LP}_{RR} := \mu_{RR},</span></p>
 <p><span class="math display">\mathrm{LP}_{OP} := \mu_{OP} + \beta_x X + \beta_z Z.</span></p>
-<p>The covariates are by default assumed to be independent and standard normal <span class="math inline">X, Z\sim\mathcal{N}(0,1)</span>, but their distribution can easily be altered using the <code><a href="https://rdrr.io/pkg/lava/man/sim.lvm.html" class="external-link">lava::distribution</a></code> method.</p>
+<p>The covariates are by default assumed to be independent and standard normal <span class="math inline">X, Z\sim\mathcal{N}(0,1)</span>, but their distribution can easily be altered using the <code><a href="https://kkholst.github.io/lava/reference/sim.lvm.html" class="external-link">lava::distribution</a></code> method.</p>
 <p>The <code>binomial.rr</code> function</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/args.html" class="external-link">args</a></span><span class="op">(</span><span class="fu">lava</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lava/man/binomial.rd.html" class="external-link">binomial.rr</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/args.html" class="external-link">args</a></span><span class="op">(</span><span class="fu">lava</span><span class="fu">::</span><span class="va"><a href="https://kkholst.github.io/lava/reference/binomial.rd.html" class="external-link">binomial.rr</a></span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code><span><span class="kw">function</span> <span class="op">(</span><span class="va">x</span>, <span class="va">response</span>, <span class="va">exposure</span>, <span class="va">target.model</span>, <span class="va">nuisance.model</span>,</span>
-<span>    <span class="va">exposure.model</span> <span class="op">=</span> <span class="fu">dist_bernoulli</span><span class="op">(</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span>
+<span>    <span class="va">exposure.model</span> <span class="op">=</span> <span class="fu"><a href="https://kkholst.github.io/lava/reference/sim.lvm.html" class="external-link">dist_bernoulli</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span>
 <span><span class="cn">NULL</span></span></code></pre>
 </div>
 </div>
@@ -166,10 +167,10 @@ E(Y\mid X) = E[ E(Y\mid X,Z) \mid X ] = E[\operatorname{expit}( \mu +
 <p>The risk-difference model with the RD parameter modeled on the <span class="math inline">\operatorname{arctanh}</span> scale can be defined similarly using the <code>binomial.rd</code> method</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/args.html" class="external-link">args</a></span><span class="op">(</span><span class="fu">lava</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lava/man/binomial.rd.html" class="external-link">binomial.rd</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/args.html" class="external-link">args</a></span><span class="op">(</span><span class="fu">lava</span><span class="fu">::</span><span class="va"><a href="https://kkholst.github.io/lava/reference/binomial.rd.html" class="external-link">binomial.rd</a></span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code><span><span class="kw">function</span> <span class="op">(</span><span class="va">x</span>, <span class="va">response</span>, <span class="va">exposure</span>, <span class="va">target.model</span>, <span class="va">nuisance.model</span>,</span>
-<span>    <span class="va">exposure.model</span> <span class="op">=</span> <span class="fu">dist_bernoulli</span><span class="op">(</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span>
+<span>    <span class="va">exposure.model</span> <span class="op">=</span> <span class="fu"><a href="https://kkholst.github.io/lava/reference/sim.lvm.html" class="external-link">dist_bernoulli</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span>
 <span><span class="cn">NULL</span></span></code></pre>
 </div>
 </div>
@@ -194,7 +195,7 @@ E(Y\mid X) = E[ E(Y\mid X,Z) \mid X ] = E[\operatorname{expit}( \mu +
 <p>and then simulate from the model using the <code>sim</code> method</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">lava</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lava/man/sim.default.html" class="external-link">sim</a></span><span class="op">(</span><span class="va">m</span>, <span class="fl">1e4</span>, p<span class="op">=</span><span class="va">p</span>, seed<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">lava</span><span class="fu">::</span><span class="fu"><a href="https://kkholst.github.io/lava/reference/sim.default.html" class="external-link">sim</a></span><span class="op">(</span><span class="va">m</span>, <span class="fl">1e4</span>, p<span class="op">=</span><span class="va">p</span>, seed<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -242,7 +243,7 @@ odds-product:z             1.0421 0.05285  0.9386  1.1457  1.523e-86</code></pre
 <p>The parameters are presented in the same order as the columns of <code>x1</code>and <code>x2</code>, hence the target parameter estimate is in the first row</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/lava/man/estimate.default.html" class="external-link">estimate</a></span><span class="op">(</span><span class="va">fit1</span>, keep<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://kkholst.github.io/lava/reference/estimate.default.html" class="external-link">estimate</a></span><span class="op">(</span><span class="va">fit1</span>, keep<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>            Estimate Std.Err   2.5% 97.5%    P-value
 (Intercept)   0.9512 0.03336 0.8858 1.017 7.159e-179</code></pre>
@@ -281,7 +282,7 @@ odds-product:z             1.0421 0.05285  0.9386  1.1457  1.523e-86</code></pre
 <div class="cell">
 <div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span>  <span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="../reference/riskreg.html">riskreg_mle</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">a</span>, x1<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/model.matrix.html" class="external-link">model.matrix</a></span><span class="op">(</span><span class="op">~</span><span class="fl">1</span>,<span class="va">d</span><span class="op">)</span>, x2<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/model.matrix.html" class="external-link">model.matrix</a></span><span class="op">(</span><span class="op">~</span><span class="va">z</span>, <span class="va">d</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/lava/man/estimate.default.html" class="external-link">estimate</a></span><span class="op">(</span><span class="va">fit2</span>, keep<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://kkholst.github.io/lava/reference/estimate.default.html" class="external-link">estimate</a></span><span class="op">(</span><span class="va">fit2</span>, keep<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>            Estimate Std.Err  2.5% 97.5% P-value
 (Intercept)    1.243 0.02778 1.189 1.298       0</code></pre>
@@ -307,8 +308,8 @@ x           -0.01078 0.03804 -0.08534 0.06378  7.769e-01</code></pre>
 <p>The syntax for fitting the risk-difference model is similar. To illustrate this we simulate some new data from this model</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb30"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">m2</span> <span class="op">&lt;-</span> <span class="fu">lava</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lava/man/binomial.rd.html" class="external-link">binomial.rd</a></span><span class="op">(</span><span class="va">m</span>, response<span class="op">=</span><span class="st">"y"</span>, exposure<span class="op">=</span><span class="st">"a"</span>, target.model<span class="op">=</span><span class="st">"lp.target"</span>, nuisance.model<span class="op">=</span><span class="st">"lp.nuisance"</span><span class="op">)</span></span>
-<span><span class="va">d2</span> <span class="op">&lt;-</span> <span class="fu">lava</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lava/man/sim.default.html" class="external-link">sim</a></span><span class="op">(</span><span class="va">m2</span>, <span class="fl">1e4</span>, p<span class="op">=</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">m2</span> <span class="op">&lt;-</span> <span class="fu">lava</span><span class="fu">::</span><span class="fu"><a href="https://kkholst.github.io/lava/reference/binomial.rd.html" class="external-link">binomial.rd</a></span><span class="op">(</span><span class="va">m</span>, response<span class="op">=</span><span class="st">"y"</span>, exposure<span class="op">=</span><span class="st">"a"</span>, target.model<span class="op">=</span><span class="st">"lp.target"</span>, nuisance.model<span class="op">=</span><span class="st">"lp.nuisance"</span><span class="op">)</span></span>
+<span><span class="va">d2</span> <span class="op">&lt;-</span> <span class="fu">lava</span><span class="fu">::</span><span class="fu"><a href="https://kkholst.github.io/lava/reference/sim.default.html" class="external-link">sim</a></span><span class="op">(</span><span class="va">m2</span>, <span class="fl">1e4</span>, p<span class="op">=</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
 </div>
 <p>And we can then fit the DRE with the syntax</p>
 <div class="cell">
@@ -316,7 +317,7 @@ x           -0.01078 0.03804 -0.08534 0.06378  7.769e-01</code></pre>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/riskreg.html">riskreg</a></span><span class="op">(</span><span class="va">y</span><span class="op">~</span><span class="va">a</span>, nuisance<span class="op">=</span><span class="op">~</span><span class="va">x</span><span class="op">+</span><span class="va">z</span>, data<span class="op">=</span><span class="va">d2</span>, type<span class="op">=</span><span class="st">"rd"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>            Estimate Std.Err   2.5% 97.5% P-value
-(Intercept)    1.018 0.02085 0.9768 1.059       0</code></pre>
+(Intercept)    0.997 0.02084 0.9562 1.038       0</code></pre>
 </div>
 </div>
 </section><section class="level2"><h3 id="influence-function">Influence-function<a class="anchor" aria-label="anchor" href="#influence-function"></a>
@@ -325,15 +326,15 @@ x           -0.01078 0.03804 -0.08534 0.06378  7.769e-01</code></pre>
 <p>The influence function can be extracted using the <code>IC</code> method</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb33"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/lava/man/IC.default.html" class="external-link">IC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://kkholst.github.io/lava/reference/IC.default.html" class="external-link">IC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  (Intercept)          x
-1   0.6226459 -0.4585424
-2   1.2319959  0.7925975
-3   0.3941326 -0.5798067
-4  -0.8854891  2.9621437
-5  -6.9949137 -5.2133649
-6   0.5853934 -0.7571452</code></pre>
+1   0.6226459 -0.4585423
+2   1.2319962  0.7925971
+3   0.3941325 -0.5798066
+4  -0.8854887  2.9621434
+5  -6.9949162 -5.2133624
+6   0.5853933 -0.7571451</code></pre>
 </div>
 </div>
 </section></section><section class="section level2"><h2 id="sessioninfo">SessionInfo<a class="anchor" aria-label="anchor" href="#sessioninfo"></a>

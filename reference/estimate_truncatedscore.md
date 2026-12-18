@@ -78,7 +78,7 @@ estimate_truncatedscore(
 
 ## Value
 
-[lava::estimate.default](https://rdrr.io/pkg/lava/man/estimate.default.html)
+[lava::estimate.default](https://kkholst.github.io/lava/reference/estimate.default.html)
 object
 
 ## Author

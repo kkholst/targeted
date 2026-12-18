@@ -231,7 +231,7 @@ est_bin
 The output shows the estimated marginal event probabilities E\[Y(1)\]
 and E\[Y(0)\] and their difference (the risk difference). To obtain an
 odds ratio, we can transform the potential outcome estimates using
-[`lava::estimate`](https://rdrr.io/pkg/lava/man/estimate.default.html):
+[`lava::estimate`](https://kkholst.github.io/lava/reference/estimate.default.html):
 
 ``` r
 
