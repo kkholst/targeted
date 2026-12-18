@@ -161,6 +161,46 @@ test_moi_cate_passthrough_indirect <- function() {
 }
 test_moi_cate_passthrough_indirect()
 
+test_moi_rep_direct <- function() {
+  ## `rep` repeats the cross-fitting of the (direct) one-step estimator and
+  ## averages the estimates and influence functions of the replications
+  set.seed(7)
+  d <- sim_missing(300)
+  args <- list(
+    data = d,
+    response.model = y ~ a + x,
+    treatment.model = a ~ 1,
+    imputation.model = y ~ a + x,
+    imputation.subset = "!is.na(y)",
+    nfolds = 5,
+    silent = TRUE
+  )
+  set.seed(1)
+  res1 <- do.call(moi, c(args, list(rep = 1)))
+  set.seed(1)
+  res3 <- do.call(moi, c(args, list(rep = 3)))
+  expect_true(all(is.finite(coef(res3$estimate))))
+  expect_equal(dim(IC(res3$estimate)), dim(IC(res1$estimate)))
+  ## the replications use different folds
+  expect_false(isTRUE(all.equal(coef(res1$estimate), coef(res3$estimate))))
+
+  ## the folds of the first cate() call are reused by the sub-target estimator
+  expect_error(
+    moi(data = d,
+        response.model = y ~ a + x,
+        treatment.model = a ~ 1,
+        imputation.model = y ~ a + x,
+        imputation.subset = "!is.na(y)",
+        missing.model = ~ a + x,
+        type = "indirect",
+        nfolds = 3,
+        rep = 2,
+        silent = TRUE),
+    pattern = "only supported with type = 'direct'"
+  )
+}
+test_moi_rep_direct()
+
 test_moi_print_summary <- function() {
   set.seed(13)
   d <- sim_missing(300)
@@ -207,6 +247,25 @@ test_moi_print_summary <- function() {
   expect_true(any(grepl("Average Treatment Effect:", out, fixed = TRUE)))
   ## printed summary contains the tilde-y label
   expect_true(any(grepl(ty, out, fixed = TRUE)))
+
+  ## the default summary does not change the standard errors
+  expect_equal(s$estimate$coefmat[, "Std.Err"],
+               summary(res$estimate)$coefmat[, "Std.Err"])
+
+  ## additional arguments are passed on to lava::summary.estimate
+  s_hc3 <- summary(res, type = "hc3")
+  expect_equal(s_hc3$estimate$coefmat,
+               summary(res$estimate, type = "hc3")$coefmat)
+  expect_true(all(s_hc3$estimate$coefmat[, "Std.Err"] >
+                    s$estimate$coefmat[, "Std.Err"]))
+  expect_true(s_hc3$ate$coefmat[, "Std.Err"] > s$ate$coefmat[, "Std.Err"])
+  ## the point estimates are unchanged
+  expect_equal(s_hc3$estimate$coefmat[, "Estimate"],
+               s$estimate$coefmat[, "Estimate"])
+  s_level <- summary(res, level = 0.9)
+  expect_equal(colnames(s_level$estimate$coefmat)[3:4], c("5%", "95%"))
+  out_hc3 <- capture.output(print(s_hc3))
+  expect_true(any(grepl("Average Treatment Effect:", out_hc3, fixed = TRUE)))
 }
 test_moi_print_summary()
 

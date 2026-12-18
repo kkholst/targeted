@@ -2,6 +2,7 @@
 % Please edit documentation in R/moi.R
 \name{moi}
 \alias{moi}
+\alias{summary.moi.targeted}
 \title{average treatment effect estimation with Missing Outcome Imputation}
 \usage{
 moi(
@@ -12,15 +13,19 @@ moi(
   data,
   type = c("direct", "indirect"),
   id = NULL,
+  visit = NULL,
   imputation.augmentation.model = NULL,
   missing.model = NULL,
   nfolds = 1,
+  rep = 1,
   silent = FALSE,
   stratify = FALSE,
   mc.cores = NULL,
   second.order = TRUE,
   return.all = FALSE
 )
+
+\method{summary}{moi.targeted}(object, ...)
 }
 \arguments{
 \item{response.model}{formula or learner object (formula => learner_glm).
@@ -31,17 +36,21 @@ For the direct estimator, the outcome model for the imputed outcome
 treatment. Only an intercept is allowed on the right-hand side, e.g.
 \code{a ~ 1}}
 
-\item{imputation.model}{formula or learner_glm object (formula =>
-learner_glm). Model \eqn{U(X,A,Z;\theta)} used to impute the missing
-outcomes}
+\item{imputation.model}{formula, \link{learner_glm} or \link{learner_mmrm} object
+(formula => learner_glm). Model \eqn{U(X,A,Z;\theta)} used to impute the
+missing outcomes. A \link{learner_mmrm} model requires \code{data} in long format
+and \code{type = "direct"}, see the \code{visit} argument}
 
 \item{imputation.subset}{character string with an R expression evaluating to
 a logical vector indicating the rows of \code{data} used to fit the imputation
 model, e.g. \code{"!is.na(y)"}. The expression is evaluated in the context of
-\code{data}. When \code{NULL} (default), all rows are used}
+\code{data}. When \code{NULL} (default), all rows are used. For a \link{learner_mmrm}
+imputation model the rows are subset (and not down-weighted), which allows
+for reference based imputation, e.g. \code{"a == 0"}}
 
 \item{data}{data.frame (\code{data.table} and \code{tbl_df} objects are coerced to
-\code{data.frame})}
+\code{data.frame}). In long format (one row per subject and visit) for a
+\link{learner_mmrm} imputation model}
 
 \item{type}{character specifying the estimator. \code{"direct"} (default) gives
 the direct one-step imputation estimator, which uses no missingness
@@ -49,7 +58,14 @@ model. \code{"indirect"} gives the sub-target estimator, which requires
 \code{missing.model}}
 
 \item{id}{(integer or character) optional subject id vector of length
-\code{nrow(data)}.}
+\code{nrow(data)}. For a \link{learner_mmrm} imputation model the ids default to the
+subject variable of the model and must otherwise be identical to it}
+
+\item{visit}{(character) the visit the target parameter is defined at, given
+as a level of the visit variable of the \link{learner_mmrm} imputation model.
+Defaults to the last visit. Only the outcome
+frame is restricted to \code{visit}; the imputation model is still fitted on
+all visits. Not used for other imputation models}
 
 \item{imputation.augmentation.model}{formula or learner object (formula =>
 learner_glm); default \code{NULL}. Working model for the conditional imputation
@@ -65,6 +81,11 @@ being missing, \eqn{P(\Delta = 0 | A = a)}. Required when
 \item{nfolds}{number of folds (positive integer), or a pre-specified list of
 fold indices where each element is an integer vector of observation indices
 forming a partition of \code{1:nrow(data)}.}
+
+\item{rep}{number of replications of the cross-fitting procedure (see
+\link{cate}), averaging the estimates and influence functions of the
+replications. Only used for the cross-fitted outcome model, i.e., requires
+\code{nfolds > 1}, and only supported with \code{type = "direct"}}
 
 \item{silent}{suppress all messages and progressbars}
 
@@ -83,9 +104,17 @@ intermediate estimates: \eqn{E[\Delta Y|A=a]}, \eqn{P(\Delta=0|A=a)} and
 \eqn{E[\tilde{Y}| A = a]} without the imputation parameter
 influence function correction for the direct
 estimator}
+
+\item{object}{(moi.targeted) object returned by \code{moi()}}
+
+\item{...}{additional arguments passed on to \link[lava:summary.estimate]{lava::summary.estimate}, e.g.,
+\code{type = "hc3"} for a small-sample adjustment of the standard errors, or
+\code{level} for the confidence level}
 }
 \value{
-moi.targeted object
+moi.targeted object. The list element \code{imputation.model} holds the
+fitted imputation model (a \link{learner} object), which can be inspected for
+diagnostics such as the convergence code of \link[mmrm:mmrm]{mmrm::mmrm}.
 }
 \description{
 Estimates the average treatment effect in settings where the outcome

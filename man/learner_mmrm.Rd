@@ -10,7 +10,6 @@ learner_mmrm(
   contrasts = NULL,
   reml = FALSE,
   control = mmrm::mmrm_control(),
-  time = NULL,
   info = "mmrm::mmrm",
   learner.args = NULL
 )
@@ -40,9 +39,6 @@ estimation is used, otherwise maximum likelihood (ML) is used.}
 \item{control}{(\code{mmrm_control})\cr fine-grained fitting specifications list
 created with \code{\link[mmrm:mmrm_control]{mmrm_control()}}.}
 
-\item{time}{(integer) Visit number to predict at. Defaults to \code{NULL}, in
-which case predictions are made at the last visit.}
-
 \item{info}{(character) Optional information to describe the instantiated
 \link{learner} object.}
 
@@ -61,6 +57,12 @@ their influence functions. Predictions are conditional means at a single
 visit, where observed responses are returned as-is and missing responses
 are imputed from the response pattern of the remaining visits (see
 \code{predict.estimate.mmrm} of the lava package).
+}
+\details{
+The visit to predict at is not part of the model specification. It
+is given to the prediction method as \code{time} (the position of the visit in
+\code{levels()} of the visit variable), and defaults to the last visit, see
+\code{predict.estimate.mmrm} of the lava package.
 }
 \examples{
 lr <- learner_mmrm(FEV1 ~ ARMCD * AVISIT + us(AVISIT | USUBJID))
