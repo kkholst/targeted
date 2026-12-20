@@ -21,6 +21,7 @@ vignette: >
 library("targeted")
 has_pkgs <- requireNamespace("rbmi", quietly = TRUE) &&
   requireNamespace("mmrm", quietly = TRUE)
+knitr::opts_chunk$set(eval = has_pkgs)
 ```
 
 ```{r, eval = TRUE, echo = FALSE, results = "asis"}

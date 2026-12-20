@@ -54,6 +54,7 @@ Suggests:
     glmnet,
     grf,
     hal9001,
+    knitr,
     mgcv,
     mmrm,
     nnls,
