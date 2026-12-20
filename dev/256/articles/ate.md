@@ -286,7 +286,7 @@ sessionInfo()
 
     loaded via a namespace (and not attached):
      [1] nlme_3.1-171        progressr_1.1.0     cli_3.6.6
-     [4] knitr_1.52          rlang_1.3.0         xfun_0.63
+     [4] knitr_1.52          rlang_1.3.0         xfun_0.64
      [7] otel_0.3.0          jsonlite_2.0.0      future.apply_1.21.0
     [10] listenv_1.2.0       lava_1.11.9000      htmltools_0.5.9
     [13] rmarkdown_2.32      quadprog_1.5-8      grid_4.6.2
@@ -295,4 +295,4 @@ sessionInfo()
     [22] mgcv_1.9-4          lattice_0.23-1      digest_0.6.39
     [25] R6_2.6.1            parallelly_1.50.0   parallel_4.6.2
     [28] splines_4.6.2       Matrix_1.7-6        tools_4.6.2
-    [31] globals_0.20.0      survival_3.8-12    
+    [31] globals_0.21.0      survival_3.8-12    
