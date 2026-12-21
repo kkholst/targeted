@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">targeted</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,7 +61,7 @@
 </h1>
 
       <p class="author">Andreas Nordland</p>
-      <p class="date">2026-12-18</p>
+      <p class="date">2026-12-21</p>
 
       <small class="dont-index">Source: <a href="https://github.com/kkholst/targeted/blob/main/vignettes/moi_rbmi.qmd" class="external-link"><code>vignettes/moi_rbmi.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
@@ -250,7 +250,7 @@ E[ỹ(DRUG)]                  -7.195  0.7620 -8.6888 -5.702 3.626e-21
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>moi <span class="op">=</span> <span class="va">time_moi</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span>, rbmi <span class="op">=</span> <span class="va">time_rbmi</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   moi   rbmi
- 1.468 26.976 </code></pre>
+ 1.122 21.826 </code></pre>
 </div>
 </div>
 <p>The point estimates of <code><a href="../reference/moi.html">moi()</a></code> and <code>rbmi</code> coincide. This is expected: both analyze the same imputed outcomes with a linear model in treatment and <code>BASVAL</code>, and for such a model the one-step estimator of <code><a href="../reference/moi.html">moi()</a></code> and the ANCOVA least squares means agree. Any remaining difference is due to the optimizer settings: <code>rbmi</code> fits the MMRM with the default settings of <code><a href="https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html" class="external-link">mmrm::mmrm()</a></code>, which cannot be changed, while <code><a href="../reference/moi.html">moi()</a></code> uses a tightened tolerance. The differences between the two analyses are:</p>
@@ -298,18 +298,17 @@ attached base packages:
 [1] stats     graphics  grDevices utils     datasets  methods   base
 
 other attached packages:
-[1] future_1.83.0       lava_1.11.9000      mmrm_0.3.19
-[4] rbmi_1.7.1          targeted_0.9.0.9000
+[1] future_1.83.0  lava_1.11.9000 mmrm_0.3.19    rbmi_1.7.1     targeted_1.0
 
 loaded via a namespace (and not attached):
  [1] Matrix_1.7-6        future.apply_1.21.0 jsonlite_2.0.0
  [4] compiler_4.6.2      Rcpp_1.1.2          stringr_1.6.0
- [7] parallel_4.6.2      assertthat_0.2.1    globals_0.20.0
+ [7] parallel_4.6.2      assertthat_0.2.1    globals_0.21.0
 [10] splines_4.6.2       yaml_2.3.12         fastmap_1.2.0
 [13] lattice_0.23-1      R6_2.6.1            generics_0.1.4
 [16] knitr_1.52          rbibutils_2.4.1     backports_1.5.1
 [19] checkmate_2.3.4     TMB_1.9.27          rlang_1.3.0
-[22] stringi_1.8.9       xfun_0.63           otel_0.3.0
+[22] stringi_1.8.9       xfun_0.64           otel_0.3.0
 [25] cli_3.6.6           magrittr_2.0.5      Rdpack_2.6.6
 [28] digest_0.6.39       grid_4.6.2          lifecycle_1.0.5
 [31] nlme_3.1-171        glue_1.8.1          evaluate_1.0.5

@@ -343,7 +343,7 @@ riskreg(y~a, nuisance=~x+z, data=d2, type="rd")
 ```
 
                 Estimate Std.Err   2.5% 97.5% P-value
-    (Intercept)    0.997 0.02084 0.9562 1.038       0
+    (Intercept)   0.9838 0.02005 0.9445 1.023       0
 
 ### Influence-function
 
@@ -361,12 +361,12 @@ head(IC(fit))
 ```
 
       (Intercept)          x
-    1   0.6226459 -0.4585423
-    2   1.2319962  0.7925971
-    3   0.3941325 -0.5798066
-    4  -0.8854887  2.9621434
-    5  -6.9949162 -5.2133624
-    6   0.5853933 -0.7571451
+    1   0.6226459 -0.4585424
+    2   1.2319959  0.7925975
+    3   0.3941326 -0.5798067
+    4  -0.8854891  2.9621437
+    5  -6.9949137 -5.2133649
+    6   0.5853934 -0.7571452
 
 ## SessionInfo
 
@@ -396,11 +396,11 @@ sessionInfo()
     [1] stats     graphics  grDevices utils     datasets  methods   base
 
     other attached packages:
-    [1] targeted_0.9.0.9000
+    [1] targeted_1.0
 
     loaded via a namespace (and not attached):
      [1] cli_3.6.6           knitr_1.52          rlang_1.3.0
-     [4] xfun_0.63           otel_0.3.0          jsonlite_2.0.0
+     [4] xfun_0.64           otel_0.3.0          jsonlite_2.0.0
      [7] future.apply_1.21.0 listenv_1.2.0       lava_1.11.9000
     [10] htmltools_0.5.9     rmarkdown_2.32      grid_4.6.2
     [13] evaluate_1.0.5      fastmap_1.2.0       yaml_2.3.12
@@ -408,4 +408,4 @@ sessionInfo()
     [19] future_1.83.0       lattice_0.23-1      digest_0.6.39
     [22] R6_2.6.1            parallelly_1.50.0   parallel_4.6.2
     [25] splines_4.6.2       Matrix_1.7-6        tools_4.6.2
-    [28] globals_0.20.0      survival_3.8-12    
+    [28] globals_0.21.0      survival_3.8-12    
