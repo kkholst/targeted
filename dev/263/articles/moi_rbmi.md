@@ -254,7 +254,7 @@ c(moi = time_moi[["elapsed"]], rbmi = time_rbmi[["elapsed"]])
 ```
 
        moi   rbmi
-     1.047 15.507 
+     0.849 14.156 
 
 The point estimates of [`moi()`](../reference/moi.md) and `rbmi`
 coincide. This is expected: both analyze the same imputed outcomes with
