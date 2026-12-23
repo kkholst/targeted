@@ -61,7 +61,7 @@
 </h1>
 
       <p class="author">Andreas Nordland</p>
-      <p class="date">2026-12-21</p>
+      <p class="date">2026-12-23</p>
 
       <small class="dont-index">Source: <a href="https://github.com/kkholst/targeted/blob/chore/clean-up/vignettes/moi_rbmi.qmd" class="external-link"><code>vignettes/moi_rbmi.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
@@ -250,7 +250,7 @@ E[ỹ(DRUG)]                  -7.195  0.7620 -8.6888 -5.702 3.626e-21
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>moi <span class="op">=</span> <span class="va">time_moi</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span>, rbmi <span class="op">=</span> <span class="va">time_rbmi</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   moi   rbmi
- 0.849 14.156 </code></pre>
+ 1.475 27.136 </code></pre>
 </div>
 </div>
 <p>The point estimates of <code><a href="../reference/moi.html">moi()</a></code> and <code>rbmi</code> coincide. This is expected: both analyze the same imputed outcomes with a linear model in treatment and <code>BASVAL</code>, and for such a model the one-step estimator of <code><a href="../reference/moi.html">moi()</a></code> and the ANCOVA least squares means agree. Any remaining difference is due to the optimizer settings: <code>rbmi</code> fits the MMRM with the default settings of <code><a href="https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html" class="external-link">mmrm::mmrm()</a></code>, which cannot be changed, while <code><a href="../reference/moi.html">moi()</a></code> uses a tightened tolerance. The differences between the two analyses are:</p>
@@ -301,7 +301,7 @@ other attached packages:
 [1] future_1.83.0 lava_1.12     mmrm_0.3.19   rbmi_1.7.1    targeted_1.0
 
 loaded via a namespace (and not attached):
- [1] Matrix_1.7-6        future.apply_1.21.0 jsonlite_2.0.0
+ [1] Matrix_1.7-6        future.apply_1.21.0 jsonlite_2.1.0
  [4] compiler_4.6.2      Rcpp_1.1.2          stringr_1.6.0
  [7] parallel_4.6.2      assertthat_0.2.1    globals_0.21.0
 [10] splines_4.6.2       yaml_2.3.12         fastmap_1.2.0
@@ -313,7 +313,7 @@ loaded via a namespace (and not attached):
 [28] digest_0.6.39       grid_4.6.2          lifecycle_1.0.5
 [31] nlme_3.1-171        glue_1.8.1          evaluate_1.0.5
 [34] numDeriv_2016.8-1.1 listenv_1.2.0       codetools_0.2-20
-[37] survival_3.8-12     parallelly_1.50.0   rmarkdown_2.32
+[37] survival_3.8-12     parallelly_1.50.0   rmarkdown_2.33
 [40] tools_4.6.2         htmltools_0.5.9    </code></pre>
 </div>
 </div>

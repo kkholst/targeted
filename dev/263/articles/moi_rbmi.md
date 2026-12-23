@@ -254,7 +254,7 @@ c(moi = time_moi[["elapsed"]], rbmi = time_rbmi[["elapsed"]])
 ```
 
        moi   rbmi
-     0.849 14.156 
+     1.475 27.136 
 
 The point estimates of [`moi()`](../reference/moi.md) and `rbmi`
 coincide. This is expected: both analyze the same imputed outcomes with
@@ -340,7 +340,7 @@ sessionInfo()
     [1] future_1.83.0 lava_1.12     mmrm_0.3.19   rbmi_1.7.1    targeted_1.0
 
     loaded via a namespace (and not attached):
-     [1] Matrix_1.7-6        future.apply_1.21.0 jsonlite_2.0.0
+     [1] Matrix_1.7-6        future.apply_1.21.0 jsonlite_2.1.0
      [4] compiler_4.6.2      Rcpp_1.1.2          stringr_1.6.0
      [7] parallel_4.6.2      assertthat_0.2.1    globals_0.21.0
     [10] splines_4.6.2       yaml_2.3.12         fastmap_1.2.0
@@ -352,5 +352,5 @@ sessionInfo()
     [28] digest_0.6.39       grid_4.6.2          lifecycle_1.0.5
     [31] nlme_3.1-171        glue_1.8.1          evaluate_1.0.5
     [34] numDeriv_2016.8-1.1 listenv_1.2.0       codetools_0.2-20
-    [37] survival_3.8-12     parallelly_1.50.0   rmarkdown_2.32
+    [37] survival_3.8-12     parallelly_1.50.0   rmarkdown_2.33
     [40] tools_4.6.2         htmltools_0.5.9    
