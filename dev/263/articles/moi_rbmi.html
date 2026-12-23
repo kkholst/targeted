@@ -250,7 +250,7 @@ E[ỹ(DRUG)]                  -7.195  0.7620 -8.6888 -5.702 3.626e-21
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>moi <span class="op">=</span> <span class="va">time_moi</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span>, rbmi <span class="op">=</span> <span class="va">time_rbmi</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   moi   rbmi
- 1.475 27.136 </code></pre>
+ 1.490 27.682 </code></pre>
 </div>
 </div>
 <p>The point estimates of <code><a href="../reference/moi.html">moi()</a></code> and <code>rbmi</code> coincide. This is expected: both analyze the same imputed outcomes with a linear model in treatment and <code>BASVAL</code>, and for such a model the one-step estimator of <code><a href="../reference/moi.html">moi()</a></code> and the ANCOVA least squares means agree. Any remaining difference is due to the optimizer settings: <code>rbmi</code> fits the MMRM with the default settings of <code><a href="https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html" class="external-link">mmrm::mmrm()</a></code>, which cannot be changed, while <code><a href="../reference/moi.html">moi()</a></code> uses a tightened tolerance. The differences between the two analyses are:</p>

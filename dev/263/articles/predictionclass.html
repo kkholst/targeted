@@ -127,9 +127,9 @@ Predict arguments:
 Formula: y ~ age * bili
 ─────────────────────────────────────
           score     weight
-glm1 0.09645582 0.46656595
-glm2 0.10708840 0.01317063
-gam  0.09627335 0.52026342</code></pre>
+glm1 0.09800866 0.34255269
+glm2 0.10719366 0.09683207
+gam  0.09734579 0.56061524</code></pre>
 </div>
 </div>
 <p>Most constructors have additional arguments that impact the resulting model fit, ranging from the specification of a link function for generalized linear models to hyper hyperparameters of machine learning models. Arguments naturally vary between the constructors and are documented for each function (e.g. <code><a href="../reference/learner_gam.html">?learner_gam</a></code>). The implemented constructors only provide arguments for the most relevant parameters of the underlying fit function (<code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam</a></code> in case of <code>learner_gam</code>). As described in the documentation, the ellipsis argument (<code>...</code>) can be used to pass additional arguments to the fit function. However, in most situations this is rarely required.</p>
@@ -239,8 +239,8 @@ Formula: y ~ age + sex + bili </code></pre>
         list(params = xgb_params)), )
     return(res)
 }
-&lt;bytecode: 0x55d2d5b4b7c8&gt;
-&lt;environment: 0x55d2d332eb18&gt;</code></pre>
+&lt;bytecode: 0x55a42dbb0fb0&gt;
+&lt;environment: 0x55a42b132bb8&gt;</code></pre>
 </div>
 </div>
 <p>Rare situations may arise where one wants to update the formula argument. This supported and implemented via the <code>update</code> method</p>
@@ -290,8 +290,8 @@ Formula: y ~ age + sex + bili </code></pre>
 5-fold cross-validation with 2 repetitions
 
            mse       mae
-glm 0.10739985 0.2130249
-gam 0.09649342 0.1872463</code></pre>
+glm 0.10706874 0.2126140
+gam 0.09547825 0.1852185</code></pre>
 </div>
 </div>
 </section><section class="level2"><h3 id="prediction-filter">Prediction filter<a class="anchor" aria-label="anchor" href="#prediction-filter"></a>
@@ -445,9 +445,9 @@ Estimate arguments: learners=&lt;list&gt;, nfolds=2
 Predict arguments:
 Formula: NULL
 ─────────────────────────────────────
-        score weight
-glm 0.1064059      1
-gam 0.1073917      0</code></pre>
+        score     weight
+glm 0.1064944 0.98667234
+gam 0.1087466 0.01332766</code></pre>
 </div>
 </div>
 <p>In this case, all arguments provided to <code>lr$estimate</code> are joined together with the specified <code>estimate.args</code> and passed on to the defined estimate function (i.e. <code>superlearner</code>).</p>
@@ -490,7 +490,7 @@ gam 0.1073917      0</code></pre>
 <div class="cell-output cell-output-stdout">
 <pre><code>function (object, ...)
 object
-&lt;bytecode: 0x55d2d2596460&gt;
+&lt;bytecode: 0x55a42ba49160&gt;
 &lt;environment: namespace:targeted&gt;</code></pre>
 </div>
 </div>
