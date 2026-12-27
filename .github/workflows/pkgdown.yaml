@@ -39,6 +39,7 @@ jobs:
         with:
           r-version: ${{ matrix.config.r }}
           use-public-rspm: true
+          extra-repositories: 'https://tlverse.r-universe.dev'
       - name: Install libpoppler-cpp-dev # required to install pdftools (R pkg)
         run: sudo apt-get install -y pandoc libcurl4-openssl-dev libharfbuzz-dev libfribidi-dev libpoppler-cpp-dev
 
