@@ -1,7 +1,7 @@
 #' @description Constructs a [learner] class object for fitting a highly
-#' adaptive lasso model with [hal9001::fit_hal].
+#' adaptive lasso model with `hal9001::fit_hal`.
 #' @export
-#' @param ... Additional arguments to [hal9001::fit_hal].
+#' @param ... Additional arguments to `hal9001::fit_hal`.
 #' @inherit learner_glm title return
 #' @inheritParams learner_glm formula info learner.args
 #' @inheritParams hal9001::fit_hal
