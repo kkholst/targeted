@@ -71,6 +71,8 @@ Suggests:
     xgboost (>= 3.1.2.1),
 Enhances:
     hal9001
+Additional_repositories:
+    https://r-universe.dev
 BugReports: https://github.com/kkholst/targeted/issues
 URL: https://kkholst.github.io/targeted/, https://github.com/kkholst/targeted
 License: Apache License (== 2.0)
