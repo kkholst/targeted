@@ -81,7 +81,6 @@ ByteCompile: yes
 RcppModules: riskregmodel
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-Remotes: tlverse/hal9001,
 VignetteBuilder:
     quarto
 SystemRequirements: Quarto command line tools

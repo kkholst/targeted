@@ -1014,3 +1014,8 @@ print.summary.cate.targeted <- function(x, ...) {
 estimate.cate.targeted <- function(x, ...) {
   lava::estimate(x$estimate, ...)
 }
+
+#' @export
+influence.targeted <- function(model, ...) {
+  IC(model, ...)
+}

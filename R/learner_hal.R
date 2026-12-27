@@ -24,7 +24,7 @@ learner_hal <- function(formula,
                         learner.args = NULL,
                         ...) {
   if (!requireNamespace("hal9001", quietly = TRUE)) {
-    stop("hal901 library required")
+    stop("hal9001 library required")
   }
   args <- c(learner.args, list(formula = formula, info = info))
   # ensure that offset is always added as a special to be handled by

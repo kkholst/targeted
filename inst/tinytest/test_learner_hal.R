@@ -1,6 +1,5 @@
 set.seed(42)
 
-
 simcount <- function(n = 5e2) {
   x <- rnorm(n)
   w <- 50 + rexp(n, rate = 1 / 5)
@@ -8,7 +7,6 @@ simcount <- function(n = 5e2) {
   return(data.frame(y, x, w))
 }
 dcount <- simcount()
-
 
 test_learner_hal <- function() {
   # verify that family argument is passed on + optional arguments can be
@@ -28,6 +26,6 @@ test_learner_hal <- function() {
   pr_link <- lr$predict(newdata = data.frame(x = 1, w = 1), type = "link")
   expect_equivalent(pr[1], exp(pr_link))
 }
-if (requireNamespace("tinytest", quietly = TRUE)) {
+if (requireNamespace("hal9001", quietly = TRUE)) {
   test_learner_hal()
 }
