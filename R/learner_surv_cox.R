@@ -12,6 +12,9 @@
 #' mod$predict(head(sTRACE), times=5) # P(T>t|X)
 learner_surv_cox <- function(formula, info="mets::phreg",
                         learner.args = NULL, ...) {
+  if (!requireNamespace("mets", quietly = TRUE)) {
+    stop("mets library required")
+  }
   args <- c(learner.args,
             list(formula = formula,
                  predict.args = c(),

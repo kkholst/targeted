@@ -1,5 +1,6 @@
 set.seed(42)
 
+
 simcount <- function(n = 5e2) {
   x <- rnorm(n)
   w <- 50 + rexp(n, rate = 1 / 5)
@@ -27,4 +28,6 @@ test_learner_hal <- function() {
   pr_link <- lr$predict(newdata = data.frame(x = 1, w = 1), type = "link")
   expect_equivalent(pr[1], exp(pr_link))
 }
-test_learner_hal()
+if (requireNamespace("tinytest", quietly = TRUE)) {
+  test_learner_hal()
+}

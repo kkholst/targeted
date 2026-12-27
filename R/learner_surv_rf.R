@@ -13,6 +13,9 @@ learner_surv_rf <- function(formula,
                             info="survival forest (ranger)",
                             num.threads = 1L,
                             learner.args = NULL, ...) {
+  if (!requireNamespace("ranger", quietly = TRUE)) {
+    stop("ranger library required")
+  }
   args <- c(learner.args,
             list(formula = formula,
                  predict.args = c(),

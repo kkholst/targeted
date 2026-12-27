@@ -23,6 +23,9 @@ learner_hal <- function(formula,
                         family = "gaussian",
                         learner.args = NULL,
                         ...) {
+  if (!requireNamespace("hal9001", quietly = TRUE)) {
+    stop("hal901 library required")
+  }
   args <- c(learner.args, list(formula = formula, info = info))
   # ensure that offset is always added as a special to be handled by
   # targeted::design inside targeted::learner
@@ -35,7 +38,9 @@ learner_hal <- function(formula,
     ),
     list(...)
   )
-  args$estimate <- function(y, x, ...) hal9001::fit_hal(X = x, Y = y, ...)
+  args$estimate <- function(y, x, ...) {
+    hal9001::fit_hal(X = x, Y = y, ...)
+  }
   args$predict <- function(fit, newdata, ...) {
     args <- list(fit, new_data = newdata, type = "response")
     args[...names()] <- list(...)
