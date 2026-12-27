@@ -2,7 +2,7 @@
 
 Constructs a [learner](learner.md) class object for fitting a highly
 adaptive lasso model with
-[hal9001::fit_hal](https://rdrr.io/pkg/hal9001/man/fit_hal.html).
+[`hal9001::fit_hal`](https://rdrr.io/pkg/hal9001/man/fit_hal.html).
 
 ## Usage
 
@@ -66,7 +66,7 @@ learner_hal(
 - ...:
 
   Additional arguments to
-  [hal9001::fit_hal](https://rdrr.io/pkg/hal9001/man/fit_hal.html).
+  [`hal9001::fit_hal`](https://rdrr.io/pkg/hal9001/man/fit_hal.html).
 
 ## Value
 
