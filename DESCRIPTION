@@ -53,7 +53,6 @@ Suggests:
     earth,
     glmnet,
     grf,
-    hal9001,
     knitr,
     mgcv,
     mmrm (>= 0.3.19),
@@ -70,6 +69,8 @@ Suggests:
     tinytest,
     viridisLite,
     xgboost (>= 3.1.2.1),
+Enhances:
+    hal9001
 BugReports: https://github.com/kkholst/targeted/issues
 URL: https://kkholst.github.io/targeted/, https://github.com/kkholst/targeted
 License: Apache License (== 2.0)
@@ -80,6 +81,7 @@ ByteCompile: yes
 RcppModules: riskregmodel
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
+Remotes: tlverse/hal9001,
 VignetteBuilder:
     quarto
 SystemRequirements: Quarto command line tools
