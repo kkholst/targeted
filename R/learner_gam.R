@@ -24,6 +24,9 @@ learner_gam <- function(formula,
                         gamma = 1,
                         learner.args = NULL,
                         ...) {
+  if (!requireNamespace("mgcv", quietly = TRUE)) {
+    stop("mgcv library required")
+  }
   args <- c(learner.args, list(formula = formula, info = info))
   args$estimate.args <- c(
     list(
