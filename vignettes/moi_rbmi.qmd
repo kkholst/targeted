@@ -18,6 +18,8 @@ vignette: >
 ---
 
 ```{r, include = FALSE}
+## mmrm needs methods attached to recognize `|` in covariance formulas.
+library("methods")
 library("targeted")
 has_pkgs <- requireNamespace("rbmi", quietly = TRUE) &&
   requireNamespace("mmrm", quietly = TRUE)

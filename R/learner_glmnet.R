@@ -38,6 +38,9 @@ learner_glmnet_cv <- function(formula,
                               nfolds = 10,
                               learner.args = NULL,
                               ...) {
+  if (!requireNamespace("glmnet", quietly = TRUE)) {
+    stop("glmnet library required")
+  }
   args <- c(learner.args, list(formula = formula, info = info))
   args$estimate.args <- c(
     list(

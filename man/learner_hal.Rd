@@ -47,14 +47,14 @@ calling \code{fit_hal}.}
 \item{learner.args}{(list) Additional arguments to
 \link[=learner]{learner$new()}.}
 
-\item{...}{Additional arguments to \link[hal9001:fit_hal]{hal9001::fit_hal}.}
+\item{...}{Additional arguments to \code{hal9001::fit_hal}.}
 }
 \value{
 \link{learner} object.
 }
 \description{
 Constructs a \link{learner} class object for fitting a highly
-adaptive lasso model with \link[hal9001:fit_hal]{hal9001::fit_hal}.
+adaptive lasso model with \code{hal9001::fit_hal}.
 }
 \examples{
 \dontrun{

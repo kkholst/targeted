@@ -9,6 +9,7 @@ S3method(cv,learner)
 S3method(cv,learner_sl)
 S3method(estimate,cate.targeted)
 S3method(estimate,learner)
+S3method(influence,targeted)
 S3method(labels,targeted)
 S3method(logLik,targeted)
 S3method(model.matrix,design)
@@ -159,6 +160,7 @@ importFrom(stats,
   gaussian,
   glm,
   glm.fit,
+  influence,
   lm,
   lm.fit,
   lm.wfit,

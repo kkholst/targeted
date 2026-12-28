@@ -8,7 +8,6 @@ simcount <- function(n = 5e2) {
 }
 dcount <- simcount()
 
-
 test_learner_hal <- function() {
   # verify that family argument is passed on + optional arguments can be
   # passed on to hal9001::fit_hal in learner$estimate call
@@ -27,4 +26,6 @@ test_learner_hal <- function() {
   pr_link <- lr$predict(newdata = data.frame(x = 1, w = 1), type = "link")
   expect_equivalent(pr[1], exp(pr_link))
 }
-test_learner_hal()
+if (requireNamespace("hal9001", quietly = TRUE)) {
+  test_learner_hal()
+}
